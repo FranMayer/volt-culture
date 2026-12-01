@@ -16,6 +16,7 @@ import {
     matchFilterFromQuery,
     catalogHref,
     buildImageArray,
+    sortAvailableFirst,
 } from '../lib/catalog-helpers.js';
 
 // ── isAvailable / isSizeAvailable: ver tests/availability.test.mjs para el
@@ -102,6 +103,7 @@ assert.deepEqual(matchFilterFromQuery('f1', 'remeras'), { line: 'F1', category: 
 assert.deepEqual(matchFilterFromQuery('TC', ''), { line: 'TC', category: 'all' }, 'solo line -> category all');
 assert.deepEqual(matchFilterFromQuery('jdm', ''), { line: 'JDM', category: 'all' }, 'estetica nueva');
 assert.deepEqual(matchFilterFromQuery('gt', 'gorras'), { line: 'GT', category: 'Gorras' });
+assert.deepEqual(matchFilterFromQuery('', 'shorts'), { line: 'all', category: 'Shorts' });
 assert.deepEqual(
     matchFilterFromQuery('', 'gorras'),
     { line: 'all', category: 'Gorras' },
@@ -153,3 +155,20 @@ for (const state of [
     const back = matchFilterFromQuery(params.get('line'), params.get('cat')) ?? { line: 'all', category: 'all' };
     assert.deepEqual(back, state, `round-trip de ${JSON.stringify(state)}`);
 }
+
+// ── sortAvailableFirst: agotados al fondo, estable, sin mutar ──────────────
+const mixed = [
+    { id: 'a', available: false },
+    { id: 'b', available: true },
+    { id: 'c', available: false },
+    { id: 'd', available: true },
+    { id: 'e', available: true },
+];
+const mixedCopy = mixed.map((p) => ({ ...p }));
+assert.deepEqual(
+    sortAvailableFirst(mixed).map((p) => p.id),
+    ['b', 'd', 'e', 'a', 'c'],
+    'disponibles primero y orden relativo conservado dentro de cada grupo'
+);
+assert.deepEqual(mixed, mixedCopy, 'el array original no se modifica');
+assert.deepEqual(sortAvailableFirst([]), []);

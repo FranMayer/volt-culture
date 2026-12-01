@@ -4,8 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import type { Product } from "@/lib/types";
 import { getAll, getProductImageFallback } from "@/lib/products";
-import { catalogHref, getProductGallery, matchFilterFromQuery } from "@/lib/catalog-helpers";
-import CategorySidebar, { type FilterState } from "./CategorySidebar";
+import { catalogHref, getProductGallery, matchFilterFromQuery, sortAvailableFirst } from "@/lib/catalog-helpers";
+import CatalogFilterBar, { type FilterState } from "./CatalogFilterBar";
 import ProductCard from "./ProductCard";
 import QuickViewModal from "./QuickViewModal";
 import Lightbox from "./Lightbox";
@@ -30,7 +30,6 @@ export default function CatalogView() {
   const router = useRouter();
   const filterState: FilterState =
     matchFilterFromQuery(searchParams?.get("line"), searchParams?.get("cat")) ?? DEFAULT_FILTER;
-  const [sidebarOpen, setSidebarOpen] = useState(false);
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState(false);
@@ -58,7 +57,7 @@ export default function CatalogView() {
   }, []);
 
   // Una sola lectura de Firestore con todo el catálogo activo; ambos filtros
-  // (estética y prenda) se aplican en render. Así el sidebar puede contar
+  // (estética y prenda) se aplican en render. Así la barra de filtros puede contar
   // productos por cada opción y marcar las vacías como PRONTO, y cambiar de
   // filtro es instantáneo (antes cada cambio de categoría re-consultaba).
   // ponytail: filtrado en memoria — si el catálogo pasa de unos cientos de
@@ -108,11 +107,11 @@ export default function CatalogView() {
     setLightbox({ gallery, index: idx, name: product.name });
   }
 
-  const visible = products.filter(
+  const visible = sortAvailableFirst(products.filter(
     (p) =>
       (filterState.line === "all" || p.line === filterState.line) &&
       (filterState.category === "all" || p.category === filterState.category)
-  );
+  ));
 
   // Cuántos productos tiene cada opción en TODO el catálogo (no dentro del otro
   // filtro): el badge significa "esto todavía no existe", y así no baila cada
@@ -155,15 +154,13 @@ export default function CatalogView() {
           </p>
         </header>
 
-        <div className="bigbox">
-          <CategorySidebar
-            filterState={filterState}
-            onSelect={(next) => router.push(catalogHref(next), { scroll: false })}
-            open={sidebarOpen}
-            onToggleOpen={() => setSidebarOpen((v) => !v)}
-            counts={counts}
-          />
+        <CatalogFilterBar
+          filterState={filterState}
+          onSelect={(next) => router.push(catalogHref(next), { scroll: false })}
+          counts={counts}
+        />
 
+        <div className="bigbox">
           <div className="product-grid">
             {(noProducts || loadError) && (
               <div className="no-products-message" style={{ display: "block" }}>
