@@ -172,6 +172,17 @@ export default function CatalogView() {
                     <p className="no-products-message__sub">
                       Esta categoría no tiene productos disponibles todavía. ¡Volvé pronto!
                     </p>
+                    <a
+                      className="no-products-message__cta"
+                      href={catalogHref(DEFAULT_FILTER)}
+                      onClick={(e) => {
+                        if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+                        e.preventDefault();
+                        router.push(catalogHref(DEFAULT_FILTER), { scroll: false });
+                      }}
+                    >
+                      Ver todo el catálogo
+                    </a>
                   </>
                 )}
               </div>

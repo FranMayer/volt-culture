@@ -2256,3 +2256,61 @@ main > .shop-page-header {
     pointer-events: none;
     z-index: -1;
 }
+
+/* ─── Catálogo mobile (≤768px): grilla de 2 columnas ───
+   Gana por especificidad (#main-content) a los !important de arriba/mediaquery.css
+   sin tocarlos: .bigbox sigue en display:contents (la grilla es item flex de
+   <main>), así que el padding lateral va en la grilla, igual que .filter-bar. */
+@media screen and (max-width: 768px) {
+    #main-content > .bigbox > .product-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 10px !important;
+        width: 100% !important;
+        box-sizing: border-box !important;
+        padding: 1rem clamp(20px, 3vw, 32px) 3rem !important;
+    }
+    #main-content .bigbox .product-card {
+        border: 1px solid rgba(255, 255, 255, 0.12) !important;
+        min-width: 0;
+    }
+    #main-content .bigbox .product-image {
+        height: auto !important;
+        aspect-ratio: 4 / 5;
+    }
+    #main-content .bigbox .product-compact { padding: 0.6rem 0.6rem 0.65rem !important; }
+    #main-content .bigbox .product-description { display: none !important; }
+    #main-content .bigbox .product-title {
+        font-size: 1rem !important;
+        margin: 0 0 0.35rem !important;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+        overflow-wrap: anywhere;
+    }
+    #main-content .bigbox .product-price-row { gap: 0.3rem !important; margin: 0 0 0.55rem !important; }
+    #main-content .bigbox .product-price { font-size: 0.95rem !important; min-width: 0; }
+    #main-content .bigbox .product-type-tag {
+        font-size: 9px !important;
+        padding: 2px 5px !important;
+        max-width: 100%;
+        overflow-wrap: anywhere;
+    }
+    #main-content .bigbox .product-expand-toggle {
+        font-size: 9px !important;
+        letter-spacing: 0.06em !important;
+        min-height: 30px !important;
+        padding: 0.4rem 0.3rem !important;
+    }
+    #main-content .bigbox .product-index {
+        font-size: 18px !important;
+        top: 6px !important;
+        right: 7px !important;
+    }
+    #main-content .bigbox .product-badge-unavailable {
+        font-size: 10px !important;
+        letter-spacing: 0.1em !important;
+        padding: 0 6px !important;
+    }
+}
