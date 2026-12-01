@@ -1,6 +1,20 @@
 import { Resend } from 'resend';
-import { adminAuth } from '@/lib/firebase/admin';
+import { FieldValue } from 'firebase-admin/firestore';
+import { adminAuth, adminDb } from '@/lib/firebase/admin';
 import { applyRateLimit } from '@/lib/server/rate-limit';
+
+function escapeHtml(text) {
+    return String(text)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+}
+
+function normalizeName(name) {
+    return String(name).replace(/\s+/g, ' ').trim().slice(0, 40).trim();
+}
 
 export default async function handler(req, res) {
     if (req.method !== 'POST') {
@@ -21,7 +35,8 @@ export default async function handler(req, res) {
         return res.status(401).json({ error: 'Token inválido o expirado' });
     }
 
-    const { email, name } = req.body || {};
+    const { email, name: rawName } = req.body || {};
+    const name = rawName ? normalizeName(rawName) : '';
 
     if (!email || !name) {
         return res.status(400).json({ error: 'Faltan los campos email y/o name' });
@@ -39,12 +54,22 @@ export default async function handler(req, res) {
 
     const siteUrl = process.env.SITE_URL || 'https://www.voltculture.com.ar';
 
+    // Una sola vez por uid: create() falla con ALREADY_EXISTS (6) si ya se envió.
+    const claim = adminDb().collection('welcome_emails').doc(decoded.uid);
+    try {
+        await claim.create({ email: tokenEmail, sentAt: FieldValue.serverTimestamp() });
+    } catch (err) {
+        if (err.code === 6) return res.status(200).json({ ok: true, skipped: true });
+        console.error('welcome-email claim error:', err.message);
+        return res.status(500).json({ error: 'No se pudo enviar el email de bienvenida' });
+    }
+
     try {
         const resend = new Resend(process.env.RESEND_API_KEY);
 
-        await resend.emails.send({
+        const { error } = await resend.emails.send({
             from:    'VOLT Store <noreply@voltculture.com.ar>',
-            to:      email,
+            to:      tokenEmail,
             subject: `¡Bienvenido/a a VOLT, ${name}!`,
             html: `
 <!DOCTYPE html>
@@ -75,7 +100,7 @@ export default async function handler(req, res) {
             <td style="padding:32px 0 24px;">
               <p style="margin:0 0 20px;font-size:22px;font-weight:700;
                          color:#f2f2f2;line-height:1.3;">
-                Bienvenido/a, <span style="color:#c1121f;">${name}</span>.
+                Bienvenido/a, <span style="color:#c1121f;">${escapeHtml(name)}</span>.
               </p>
               <p style="margin:0 0 16px;font-size:15px;color:rgba(242,242,242,0.75);line-height:1.6;">
                 Tu cuenta en VOLT está lista. Somos una marca de streetwear inspirada en la
@@ -87,7 +112,7 @@ export default async function handler(req, res) {
               </p>
 
               <!-- CTA -->
-              <a href="${siteUrl}/pages/catalogo.html"
+              <a href="${siteUrl}/catalogo"
                  style="display:inline-block;background:#c1121f;color:#ffffff;
                         font-size:13px;font-weight:700;letter-spacing:0.1em;
                         text-transform:uppercase;text-decoration:none;
@@ -114,10 +139,12 @@ export default async function handler(req, res) {
 </body>
 </html>`
         });
+        if (error) throw new Error(error.message || 'resend error');
 
         return res.status(200).json({ ok: true });
     } catch (err) {
         console.error('welcome-email error:', err.message);
+        await claim.delete().catch(() => {});
         return res.status(500).json({ error: 'No se pudo enviar el email de bienvenida' });
     }
 }
