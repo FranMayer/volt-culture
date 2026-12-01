@@ -1548,140 +1548,6 @@ main.box a.secondary:hover {
 }
 
 /* ─── Catálogo: filtros, cards, vacío ─── */
-.category-list {
-    border: 1px solid var(--volt-ds-border) !important;
-    background: var(--volt-ds-black) !important;
-}
-
-.category-list h3 {
-    font-family: var(--font-ds-mono) !important;
-    font-size: 12px !important;
-    letter-spacing: 0.16em !important;
-    text-transform: uppercase !important;
-    color: var(--volt-ds-label) !important;
-}
-
-.category-list li {
-    font-family: var(--font-ds-mono) !important;
-    font-size: 13px !important;
-    letter-spacing: 0.12em !important;
-    text-transform: uppercase !important;
-    color: var(--volt-ds-label) !important;
-    border-color: var(--volt-ds-border) !important;
-}
-
-.category-list li:hover,
-.category-list li.active {
-    color: var(--volt-ds-white) !important;
-    border-color: var(--volt-ds-red) !important;
-    background: #000000 !important;
-}
-
-/* "Próximamente": label mono apagado en vez del recuadro rojo apretado. */
-.category-soon-badge {
-    border: none !important;
-    background: transparent !important;
-    color: var(--volt-ds-label) !important;
-    font-family: var(--font-ds-mono) !important;
-    font-size: 10px !important;
-    letter-spacing: 0.14em !important;
-    padding: 0 !important;
-    margin-left: 8px !important;
-}
-
-/* ─── Sidebar categorías: compacto y sin la "barra" tosca (desktop + mobile) ───
-   .line-group es un <li>, así que heredaba padding, fondo hover y la barra
-   roja de altura completa (::before) de .category-list li. Lo neutralizamos:
-   el grupo es solo un contenedor, y lo interactivo (hover + acento rojo)
-   queda solo en los .cat-item. En mobile mantenemos la MISMA línea vertical
-   agrupada (no los chips sueltos) para que sea consistente con el desktop. */
-.category-list .line-group {
-    padding: 0 !important;
-    margin-bottom: 1rem !important;
-    background: transparent !important;
-    border: none !important;
-}
-.category-list .line-group:hover {
-    background: transparent !important;
-    padding-left: 0 !important;
-    color: inherit !important;
-    border-color: transparent !important;
-}
-.category-list .line-group::before {
-    display: none !important; /* mata la barra roja de altura completa */
-}
-.category-list .line-group__title {
-    font-size: 11px !important;
-    margin-bottom: 0.4rem !important;
-    padding-bottom: 0.45rem !important;
-}
-/* Layout vertical agrupado también en mobile (mediaquery.css lo hace chips) */
-.category-list .line-nav,
-.category-list .cat-list {
-    display: block !important;
-}
-.category-list .cat-item {
-    padding: 0.3rem 0.6rem !important;
-    margin: 0 !important;
-    font-size: 12px !important;
-    letter-spacing: 0.1em !important;
-    background: transparent !important;
-    border: none !important;
-    width: auto !important;
-}
-.category-list .cat-item::before {
-    display: block !important; /* acento rojo por-item, incl. mobile */
-}
-.category-list .cat-item:hover,
-.category-list .cat-item.active {
-    padding-left: 0.9rem !important; /* shift más sutil, no salta tanto */
-    background: transparent !important;
-}
-
-@media screen and (min-width: 769px) {
-    .category-list {
-        padding: 1rem !important;
-    }
-}
-
-/* ─── Colapsable solo en mobile ───
-   En desktop la lista está siempre abierta y el toggle oculto. En mobile
-   arranca colapsada (ocupa poco arriba de los productos) y se abre al tocar. */
-.category-toggle {
-    display: none;
-}
-@media screen and (max-width: 768px) {
-    .category-toggle {
-        display: flex !important;
-        align-items: center;
-        justify-content: space-between;
-        width: 100%;
-        background: transparent !important;
-        border: none !important;
-        padding: 0.15rem 0 !important;
-        font-family: var(--font-ds-mono) !important;
-        font-size: 12px !important;
-        letter-spacing: 0.14em !important;
-        text-transform: uppercase !important;
-        color: var(--volt-ds-white) !important;
-        cursor: pointer;
-    }
-    .category-toggle__icon {
-        color: var(--volt-ds-red) !important;
-        transition: transform 0.2s ease;
-    }
-    .category-list.open .category-toggle__icon {
-        transform: rotate(180deg);
-    }
-    .category-list .line-nav {
-        display: none !important;
-    }
-    .category-list.open .line-nav {
-        display: block !important;
-        margin-top: 0.85rem !important;
-    }
-}
-
 .product-card {
     background: #0a0a0a !important;
     background-image: none !important;
@@ -2273,11 +2139,6 @@ main > .shop-page-header {
     transform: none !important;
 }
 
-/* Sidebar de categorías: borde más visible */
-.category-list {
-    border-color: rgba(255, 255, 255, 0.12) !important;
-}
-
 /* Alineación horizontal: bigbox coincide con el shop-page-header */
 .bigbox {
     padding-left: clamp(20px, 3vw, 32px) !important;
@@ -2304,20 +2165,10 @@ main > .shop-page-header {
         border-right: none !important;
     }
 
-    .category-list li.active,
-    .category-list li:hover {
-        background: rgba(193, 18, 31, 0.15) !important;
-        border-color: var(--volt-ds-red) !important;
-    }
-
     .bigbox {
         padding-left: 0 !important;
         padding-right: 0 !important;
         padding-top: 1rem !important;
-    }
-
-    .category-list {
-        margin: 0 clamp(12px, 4vw, 20px) !important;
     }
 }
 
@@ -2334,10 +2185,6 @@ main > .shop-page-header {
     #main-content > .bigbox {
         display: contents !important;
         order: 1; /* red de seguridad para el fallback sin display:contents */
-    }
-    .bigbox > .category-list {
-        order: 0;
-        margin-top: 1rem !important;
     }
     #main-content > .shop-page-header {
         order: 1;

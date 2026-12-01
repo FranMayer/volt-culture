@@ -27,10 +27,6 @@
         padding: 1.5rem;
     }
 
-    .category-list {
-        flex: 0 0 220px;
-    }
-
     .product-grid {
         grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
     }
@@ -228,39 +224,6 @@
         width: 100%;
     }
 
-    .category-list {
-        flex: none;
-        width: auto;
-        position: static;
-        margin: 0 1rem 1rem;
-    }
-
-    .category-list ul {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 0.5rem;
-    }
-
-    .category-list li {
-        padding: 0.5rem 1rem;
-        background: var(--volt-gray);
-        border-radius: 0;
-        margin: 0;
-        border: 1px solid var(--border-color);
-    }
-
-    .category-list li::before {
-        display: none;
-    }
-
-    .category-list li:hover,
-    .category-list li.active {
-        padding-left: 1rem;
-        background: var(--volt-red);
-        color: var(--volt-white);
-        border-color: var(--volt-red);
-    }
-
     .product-grid {
         grid-template-columns: minmax(0, 1fr) !important;
         gap: 0;
@@ -387,12 +350,6 @@
         font-size: 0.75rem;
     }
 
-    /* Category list pills */
-    .category-list li {
-        padding: 0.4rem 0.8rem;
-        font-size: 0.85rem;
-    }
-
     /* Cards */
     .card {
         padding: 1.5rem;
@@ -460,9 +417,6 @@
         height: 220px;
     }
 
-    .category-list ul {
-        justify-content: center;
-    }
 }
 
 /* =====================================================
@@ -535,5 +489,17 @@
     .product-card,
     .card {
         border: 2px solid var(--volt-white);
+    }
+}
+
+/* Catálogo - barra de filtros */
+@media screen and (max-width: 768px) {
+    .filter-bar { padding: 0.75rem 1rem 1rem; }
+    .filter-bar__row--prenda { gap: 1.5rem; }
+    .filter-bar__row--prenda a { font-size: 1.15rem; }
+    /* fade al borde derecho: avisa que la fila se desliza (clase puesta por el componente) */
+    .filter-bar__row.is-overflowing {
+        -webkit-mask-image: linear-gradient(to right, #000 85%, transparent);
+        mask-image: linear-gradient(to right, #000 85%, transparent);
     }
 }
