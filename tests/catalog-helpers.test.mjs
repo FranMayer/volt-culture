@@ -102,6 +102,7 @@ assert.deepEqual(matchFilterFromQuery('f1', 'remeras'), { line: 'F1', category: 
 assert.deepEqual(matchFilterFromQuery('TC', ''), { line: 'TC', category: 'all' }, 'solo line -> category all');
 assert.deepEqual(matchFilterFromQuery('jdm', ''), { line: 'JDM', category: 'all' }, 'estetica nueva');
 assert.deepEqual(matchFilterFromQuery('gt', 'gorras'), { line: 'GT', category: 'Gorras' });
+assert.deepEqual(matchFilterFromQuery('', 'shorts'), { line: 'all', category: 'Shorts' });
 assert.deepEqual(
     matchFilterFromQuery('', 'gorras'),
     { line: 'all', category: 'Gorras' },
