@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import type { Product } from "@/lib/types";
 import { getAll, getProductImageFallback } from "@/lib/products";
-import { catalogHref, getProductGallery, matchFilterFromQuery } from "@/lib/catalog-helpers";
+import { catalogHref, getProductGallery, matchFilterFromQuery, sortAvailableFirst } from "@/lib/catalog-helpers";
 import CatalogFilterBar, { type FilterState } from "./CatalogFilterBar";
 import ProductCard from "./ProductCard";
 import QuickViewModal from "./QuickViewModal";
@@ -107,11 +107,11 @@ export default function CatalogView() {
     setLightbox({ gallery, index: idx, name: product.name });
   }
 
-  const visible = products.filter(
+  const visible = sortAvailableFirst(products.filter(
     (p) =>
       (filterState.line === "all" || p.line === filterState.line) &&
       (filterState.category === "all" || p.category === filterState.category)
-  );
+  ));
 
   // Cuántos productos tiene cada opción en TODO el catálogo (no dentro del otro
   // filtro): el badge significa "esto todavía no existe", y así no baila cada
