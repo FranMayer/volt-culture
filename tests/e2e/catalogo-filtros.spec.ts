@@ -53,3 +53,30 @@ test("mobile 375px: sin botón Filtros, la barra no desborda, la fila scrollea y
         })
         .toBe(true);
 });
+
+test("mobile 375px: grilla de 2 columnas sin desborde horizontal", async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 800 });
+    await page.goto("/catalogo");
+    await expect(page.locator(".loader-overlay")).toBeHidden();
+    const cards = page.locator(".product-card");
+    await expect(cards.nth(1)).toBeVisible();
+    const a = (await cards.nth(0).boundingBox())!;
+    const b = (await cards.nth(1).boundingBox())!;
+    expect(Math.abs(a.y - b.y)).toBeLessThanOrEqual(2);
+    expect(a.x).not.toBe(b.x);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
+    for (let i = 0; i < (await cards.count()); i++) {
+        const r = (await cards.nth(i).boundingBox())!;
+        expect(r.x + r.width).toBeLessThanOrEqual(375);
+    }
+});
+
+test("categoría vacía: 'Ver todo el catálogo' vuelve a /catalogo con productos", async ({ page }) => {
+    await page.goto("/catalogo?cat=gorras");
+    await expect(page.locator(".loader-overlay")).toBeHidden();
+    const cta = page.getByRole("link", { name: "Ver todo el catálogo" });
+    test.skip((await cta.count()) === 0, "Gorras ya tiene productos");
+    await cta.click();
+    await expect(page).toHaveURL(/\/catalogo$/);
+    await expect(page.locator(".product-card").first()).toBeVisible();
+});

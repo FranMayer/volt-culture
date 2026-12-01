@@ -3683,3 +3683,23 @@ body.quickview-open {
     outline: 2px solid #c1121f;
     outline-offset: 2px;
 }
+.no-products-message__cta {
+    display: inline-block;
+    margin-top: 1.25rem;
+    padding: 0.7rem 1.4rem;
+    font-family: var(--font-ds-mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    text-decoration: none;
+    color: #fff;
+    background: transparent;
+    border: 1px solid #888;
+    border-radius: 0;
+    transition: border-color 0.2s ease, background 0.2s ease;
+}
+.no-products-message__cta:hover,
+.no-products-message__cta:focus-visible {
+    border-color: #c1121f;
+    background: rgba(193, 18, 31, 0.12);
+}
