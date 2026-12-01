@@ -98,7 +98,15 @@ export async function applyRateLimit(
     }
 
     const ip = getClientIp(req);
-    const { success, reset } = await limiter.limit(ip);
+    let result;
+    try {
+        result = await limiter.limit(ip);
+    } catch (err) {
+        // ponytail: fail-open — una caída de Redis (la protección) no puede bloquear ventas
+        console.error(`[rate-limit] Redis no disponible para "${routeKey}" — dejando pasar la solicitud`, err);
+        return true;
+    }
+    const { success, reset } = result;
 
     if (!success) {
         const retryAfterSec = Math.max(1, Math.ceil((reset - Date.now()) / 1000));

@@ -5,7 +5,7 @@
     "start": "next start",
     "dev:api": "vercel dev",
     "test:smoke": "node tests/smoke.test.js",
-    "test:smoke:prod": "BASE_URL=https://www.voltculture.com.ar node tests/smoke.test.js",
+    "test:smoke:prod": "node tests/smoke.test.js",
     "test:e2e": "playwright test"
   },
   "dependencies": {
