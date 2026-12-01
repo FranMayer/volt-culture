@@ -3,7 +3,6 @@ import { FieldValue } from 'firebase-admin/firestore';
 import { Resend } from 'resend';
 import { createHmac } from 'crypto';
 import { adminDb } from '@/lib/firebase/admin';
-import { applyRateLimit } from '@/lib/server/rate-limit';
 import {
     formatShippingBlockAdminHtml,
     formatShippingBlockClientHtml,
@@ -226,7 +225,6 @@ async function applyPaidTransition(db, orderRef, paymentInfo) {
 
 export default async function handler(req, res) {
     if (req.method !== 'POST') return res.status(405).json({ error: 'Método no permitido' });
-    if (!(await applyRateLimit(req, res, 'public-default'))) return;
 
     try {
         const { type, data } = req.body || {};
