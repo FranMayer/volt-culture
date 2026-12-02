@@ -1,3 +1,5 @@
+import { WHATSAPP_NUMBER, WHATSAPP_DISPLAY } from "@/lib/bank-info";
+
 // Ported verbatim from legacy/pages/catalogo.html / legacy/pages/about.html
 // (both share the exact same footer markup).
 export default function Footer() {
@@ -51,7 +53,7 @@ export default function Footer() {
             <a href="mailto:volt.streetcba@gmail.com">volt.streetcba@gmail.com</a>
           </p>
           <p>
-            <a href="tel:+5493518588127">+54 9 351 858-8127</a>
+            <a href={`tel:+${WHATSAPP_NUMBER}`}>{WHATSAPP_DISPLAY}</a>
           </p>
         </div>
 

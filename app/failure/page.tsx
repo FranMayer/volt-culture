@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { WHATSAPP_NUMBER } from "@/lib/bank-info";
 
 // legacy/pages/failure.html <meta name="robots" content="noindex, nofollow">
 export const metadata: Metadata = {
@@ -36,7 +37,7 @@ export default function FailurePage() {
                         Intentar de nuevo
                     </a>
                     <a
-                        href="https://wa.me/5493518588127?text=Hola!%20Tuve%20un%20problema%20con%20mi%20pago%20en%20VOLT"
+                        href={`https://wa.me/${WHATSAPP_NUMBER}?text=Hola!%20Tuve%20un%20problema%20con%20mi%20pago%20en%20VOLT`}
                         target="_blank"
                         rel="noopener"
                         className="btn-result-ghost"
