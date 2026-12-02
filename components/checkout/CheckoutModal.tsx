@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { track, toGaItems, gaItemsValue, saveSnapshot, trackTransferOrder } from "@/lib/analytics";
 import type { FormEvent } from "react";
 import { doc, getDoc } from "firebase/firestore";
 import { useCheckout } from "./CheckoutContext";
@@ -139,6 +140,24 @@ export default function CheckoutModal() {
             <span>−{formatMoney(totals.promoDiscount)}</span>
         </li>
     ) : null;
+
+    // GA4 begin_checkout: una vez por apertura (el ref se rearma al cerrar);
+    // items se lee del store para no depender de sus cambios.
+    const beginSent = useRef(false);
+    useEffect(() => {
+        if (!isOpen) {
+            beginSent.current = false;
+            return;
+        }
+        if (beginSent.current) return;
+        beginSent.current = true;
+        try {
+            const gaItems = toGaItems(useCartStore.getState().items);
+            track("begin_checkout", { currency: "ARS", value: gaItemsValue(gaItems), items: gaItems });
+        } catch {
+            /* analytics nunca rompe el flujo */
+        }
+    }, [isOpen]);
 
     // Reset del formulario cada vez que se abre — legacy pagos.js
     // askCheckoutData() (líneas 658-686) reseteaba _shippingConfirmado/
@@ -314,6 +333,16 @@ export default function CheckoutModal() {
                 }
                 if (!data.orderId) throw new Error("El servidor no devolvió orderId para seguimiento de la orden.");
                 localStorage.setItem("volt_current_order", data.orderId);
+                // Snapshot para el `purchase` de GA4 en /success: total y envio del
+                // servidor (precios releidos de Firestore); si no vienen como numeros
+                // finitos se usa el calculo del modal.
+                saveSnapshot({
+                    orderId: data.orderId,
+                    total: Number.isFinite(data.total) ? data.total : totals.total,
+                    shippingCost: Number.isFinite(data.shippingCost) ? data.shippingCost : totals.shippingCost,
+                    items,
+                    coupon: coupon?.code && !hayDescuentoPromo ? coupon.code : undefined,
+                });
                 // No vaciamos el carrito acá: si el pago se rechaza/abandona en
                 // MP el cliente vuelve con el carrito intacto para reintentar
                 // (legacy pagos.js:990-993). Se limpia recién en success (Tarea 2).
@@ -332,6 +361,18 @@ export default function CheckoutModal() {
             }
             if (!data.orderId) throw new Error("El servidor no devolvió orderId para seguimiento de la orden.");
             localStorage.setItem("volt_current_order", data.orderId);
+
+            // El 10% de transferencia tambien descuenta sobre el envio en el total
+            // del servidor; `value` (total - envio) lo aproxima, queda ~10% del
+            // envio por debajo del neto real. Envio: el del modal (la respuesta
+            // de create-transfer-order no lo trae; es costo fijo de config).
+            trackTransferOrder({
+                orderId: data.orderId,
+                total: Number.isFinite(data.total) ? data.total : totals.total,
+                shippingCost: totals.shippingCost,
+                items,
+                coupon: data.coupon || undefined,
+            });
 
             const waMessage = buildTransferWaMessage({
                 items,

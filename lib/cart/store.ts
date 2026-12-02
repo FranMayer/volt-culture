@@ -11,6 +11,7 @@ import { create } from 'zustand';
 import { persist, type PersistStorage, type StorageValue } from 'zustand/middleware';
 import * as reducer from './reducer.js';
 import type { CartItem } from '@/lib/types';
+import { trackItems } from '@/lib/analytics';
 
 interface PersistedCart {
     items: CartItem[];
@@ -58,6 +59,9 @@ export const useCartStore = create<CartState>()(
             items: [],
 
             addItem: (item, qty = 1) => {
+                // GA4 add_to_cart: unico punto de entrada (rehidratacion y merge de
+                // login usan setState, no pasan por aca).
+                trackItems('add_to_cart', [{ ...item, quantity: qty }]);
                 set((state) => ({ items: reducer.addItem(state.items, item, qty) }));
             },
 

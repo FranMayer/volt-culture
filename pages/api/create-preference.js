@@ -378,6 +378,8 @@ export default async function handler(req, res) {
             return res.status(200).json({
                 init_point: result.init_point || result.sandbox_init_point,
                 orderId,
+                total,
+                shippingCost,
                 promoDiscount,
                 promoUnidadesGratis: unidadesGratis
             });

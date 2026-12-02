@@ -3,10 +3,8 @@
 import { useEffect } from "react";
 import { useCheckout } from "./CheckoutContext";
 
-// Port of legacy/js/pagos.js#showTransferSuccessModal (lines 1009-1038): a
-// real <a> for the WhatsApp link (not window.open) so it's never blocked by
-// popup blockers even after an await chain (Safari especially) — see the
-// comment in the legacy source. Own modal (not a step inside CheckoutModal)
+// Port of legacy/js/pagos.js#showTransferSuccessModal (lines 1009-1038);
+// el link de WhatsApp es un <button> + window.open (ver comentario abajo). Own modal (not a step inside CheckoutModal)
 // because legacy keeps it as a separate bootstrap.Modal shown right after
 // the checkout one hides, same separation kept here via CheckoutContext.
 export default function TransferSuccessModal() {
@@ -60,14 +58,19 @@ export default function TransferSuccessModal() {
                             <p className="volt-transfer-success__hint">
                                 Para confirmarla, envianos el comprobante de transferencia por WhatsApp. Ya te dejamos el mensaje armado.
                             </p>
-                            <a
-                                href={transferSuccess?.waUrl || "#"}
-                                target="_blank"
-                                rel="noopener"
+                            {/* <button> y no <a href>: el waUrl lleva nombre, DNI, telefono,
+                                email y direccion en el query, y la medicion mejorada de GA4
+                                reporta la URL de los clics salientes en <a>. window.open
+                                sincronico en el click no lo bloquea el popup blocker. */}
+                            <button
+                                type="button"
+                                onClick={() => {
+                                    if (transferSuccess?.waUrl) window.open(transferSuccess.waUrl, "_blank", "noopener");
+                                }}
                                 className="btn btn-success w-100 volt-transfer-success__wa-btn"
                             >
                                 Abrir WhatsApp y enviar comprobante
-                            </a>
+                            </button>
                             <p className="volt-transfer-success__note">
                                 Si no se abre, escribinos al WhatsApp de VOLT con tu número de orden.
                             </p>
