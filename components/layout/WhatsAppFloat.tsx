@@ -1,6 +1,7 @@
 "use client";
 
 import { useCartOffcanvas } from "./CartOffcanvasContext";
+import { WHATSAPP_NUMBER } from "@/lib/bank-info";
 
 // Ported verbatim from legacy/pages/catalogo.html — same wa.me link/text used
 // across all legacy pages.
@@ -14,7 +15,7 @@ export default function WhatsAppFloat() {
 
   return (
     <a
-      href="https://wa.me/5493518588127?text=Hola!%20Quiero%20consultar%20sobre%20productos%20de%20VOLT"
+      href={`https://wa.me/${WHATSAPP_NUMBER}?text=Hola!%20Quiero%20consultar%20sobre%20productos%20de%20VOLT`}
       className="whatsapp-float"
       target="_blank"
       rel="noopener"

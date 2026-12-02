@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { pageMetadata } from "@/lib/seo";
 import RevealOnScroll from "@/components/RevealOnScroll";
+import { WHATSAPP_NUMBER } from "@/lib/bank-info";
 
 // title/description portados de legacy/pages/envios.html <head>; canonical + OG
 // los agrega pageMetadata (lib/seo.ts).
@@ -50,7 +51,7 @@ export default function EnviosPage() {
               punto y horario de entrega directamente por WhatsApp.
             </p>
             <a
-              href="https://wa.me/5493518588127?text=Hola!%20Quiero%20coordinar%20la%20entrega%20de%20mi%20pedido%20VOLT"
+              href={`https://wa.me/${WHATSAPP_NUMBER}?text=Hola!%20Quiero%20coordinar%20la%20entrega%20de%20mi%20pedido%20VOLT`}
               target="_blank"
               rel="noopener"
               className="btn envios-card__cta"

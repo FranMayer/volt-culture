@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { pageMetadata } from "@/lib/seo";
 import RevealOnScroll from "@/components/RevealOnScroll";
+import { WHATSAPP_NUMBER } from "@/lib/bank-info";
 
 export const metadata: Metadata = pageMetadata({
   path: "/personalizacion",
@@ -13,7 +14,7 @@ export const metadata: Metadata = pageMetadata({
 // `.card`, `.howbuy__steps`) — es la misma página estática de contenido, así que
 // cero CSS nuevo. Si algún día divergen visualmente, ahí se separan las clases.
 const WA_LINK =
-  "https://wa.me/5493518588127?text=" +
+  `https://wa.me/${WHATSAPP_NUMBER}?text=` +
   encodeURIComponent("Hola! Quiero cotizar una prenda personalizada VOLT");
 
 export default function PersonalizacionPage() {
