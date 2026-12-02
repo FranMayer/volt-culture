@@ -35,6 +35,8 @@ import {
 import { db } from "@/lib/firebase/client";
 import { useAuth } from "@/components/auth/AuthProvider";
 import { useCartStore } from "@/lib/cart/store";
+import { canReadOrders, sendVerificationEmail } from "@/lib/auth";
+import type { User } from "firebase/auth";
 
 // ── Constantes/helpers portados de legacy/pages/mis-pedidos.html ──────────
 
@@ -372,81 +374,177 @@ type OrdersState =
     | { status: "empty" }
     | { status: "network-error" }
     | { status: "error" }
+    | { status: "unverified"; rechecks: number }
     | { status: "ok"; orders: OrderView[] };
 
-export default function MisPedidosPage() {
-    const { user, loading: authLoading, openModal } = useAuth();
+/** Email sin verificar: las reglas de Firestore no dejan leer pedidos hasta confirmarlo. */
+function UnverifiedNotice({
+    user,
+    rechecks,
+    onRecheck,
+}: {
+    user: User;
+    rechecks: number;
+    onRecheck: () => void;
+}) {
+    const [send, setSend] = useState<"idle" | "sending" | "sent">("idle");
+    const [sendError, setSendError] = useState("");
+    const [checking, setChecking] = useState(false);
+
+    // Cada re-chequeo resuelto (sigue sin verificar) cambia `rechecks`: reabre el botón.
+    useEffect(() => setChecking(false), [rechecks]);
+
+    async function resend() {
+        setSend("sending");
+        setSendError("");
+        try {
+            await sendVerificationEmail(user);
+            setSend("sent");
+        } catch (err) {
+            setSend("idle");
+            const code = (err as { code?: string }).code;
+            setSendError(
+                code === "auth/too-many-requests"
+                    ? "Demasiados intentos. Esperá unos minutos antes de reenviar."
+                    : "No pudimos enviar el email. Intentá de nuevo en un momento."
+            );
+        }
+    }
+
+    return (
+        <main id="main-content" className="orders-page orders-page--empty">
+            <h1 className="orders-heading">
+                Mis <span>Pedidos</span>
+            </h1>
+            <div id="ordersList">
+                <div className="orders-empty" role="status">
+                    <div className="orders-empty__icon" aria-hidden="true">
+                        <PackageIcon />
+                    </div>
+                    <h2 className="orders-empty__title">Verificá tu email para ver tus pedidos</h2>
+                    <p className="orders-empty__desc">
+                        Para proteger tus datos, tenés que confirmar que {user.email} es tuyo. Buscá el mail de
+                        verificación en tu bandeja (revisá también spam) o pedí uno nuevo.
+                    </p>
+                    {rechecks > 0 && (
+                        <p className="orders-empty__desc" role="alert">
+                            Todavía no figura como verificado. Abrí el link del mail y volvé a probar.
+                        </p>
+                    )}
+                    {sendError && (
+                        <p className="orders-empty__desc" role="alert">
+                            {sendError}
+                        </p>
+                    )}
+                    <div className="orders-empty__actions">
+                        <button
+                            type="button"
+                            className="orders-empty__cta"
+                            disabled={send === "sending"}
+                            onClick={resend}
+                        >
+                            {send === "sending" ? "Enviando…" : send === "sent" ? "Email enviado" : "Reenviar email"}
+                        </button>
+                        <button
+                            type="button"
+                            className="orders-empty__retry"
+                            disabled={checking}
+                            onClick={() => {
+                                setChecking(true);
+                                onRecheck();
+                            }}
+                        >
+                            {checking ? "Verificando…" : "Ya lo verifiqué"}
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </main>
+    );
+}
+
+// El estado por usuario (pedidos, rechecks) vive acá; la página lo monta con
+// key={user.uid} para que un cambio de cuenta lo reinicie por completo.
+function OrdersView({ user }: { user: User }) {
     const [ordersState, setOrdersState] = useState<OrdersState>({ status: "loading" });
 
+    // Veces que el usuario tocó "Ya lo verifiqué" (re-dispara el efecto sin recargar).
+    const [rechecks, setRechecks] = useState(0);
+
     useEffect(() => {
-        if (!user || !user.email) {
+        if (!user.email) {
             setOrdersState({ status: "loading" });
             return;
         }
+        const email = user.email;
 
-        setOrdersState({ status: "loading" });
+        // En un re-chequeo no se vuelve al spinner: queda el aviso con sus botones.
+        if (rechecks === 0) setOrdersState({ status: "loading" });
 
-        const q = query(collection(db, "orders"), where("customer.email", "==", user.email)); // legacy:918-919
+        // El gate es async: si se desmonta o cambia el user antes de resolver, no se
+        // abre el listener ni se setea estado. `unsubscribe` se asigna recién al resolver.
+        let cancelled = false;
+        let unsubscribe: (() => void) | undefined;
 
-        const unsubscribe = onSnapshot(
-            q,
-            (snap) => {
-                const orders: OrderView[] = [];
-                snap.docs.forEach((d) => {
-                    const raw = d.data();
-                    if (isLegacyOrIncompleteOrder(raw, d.id)) return;
-                    try {
-                        orders.push(normalizeOrder(raw, d.id));
-                    } catch {
-                        /* pedido malformado — se omite, ver legacy:824 */
+        canReadOrders(user).then(
+            (ok) => {
+                if (cancelled) return;
+                if (!ok) {
+                    setOrdersState({ status: "unverified", rechecks });
+                    return;
+                }
+                if (rechecks > 0) setOrdersState({ status: "loading" });
+
+                const q = query(collection(db, "orders"), where("customer.email", "==", email)); // legacy:918-919
+
+                unsubscribe = onSnapshot(
+                    q,
+                    (snap) => {
+                        const orders: OrderView[] = [];
+                        snap.docs.forEach((d) => {
+                            const raw = d.data();
+                            if (isLegacyOrIncompleteOrder(raw, d.id)) return;
+                            try {
+                                orders.push(normalizeOrder(raw, d.id));
+                            } catch {
+                                /* pedido malformado — se omite, ver legacy:824 */
+                            }
+                        });
+                        orders.sort((a, b) => (b.createdAt?.getTime() || 0) - (a.createdAt?.getTime() || 0)); // legacy:910-914
+
+                        setOrdersState(orders.length === 0 ? { status: "empty" } : { status: "ok", orders });
+                    },
+                    (err) => {
+                        setOrdersState(isNetworkError(err) ? { status: "network-error" } : { status: "error" });
                     }
-                });
-                orders.sort((a, b) => (b.createdAt?.getTime() || 0) - (a.createdAt?.getTime() || 0)); // legacy:910-914
-
-                setOrdersState(orders.length === 0 ? { status: "empty" } : { status: "ok", orders });
+                );
             },
             (err) => {
+                if (cancelled) return;
+                // Falla al chequear la verificación (típicamente red): mismo estado que un fallo del listener.
                 setOrdersState(isNetworkError(err) ? { status: "network-error" } : { status: "error" });
             }
         );
 
-        return () => unsubscribe();
-    }, [user]);
-
-    // ── Estado 1: auth resolviéndose (breve, real) ──────────────────────
-    if (authLoading) {
-        return <PageLoader />;
-    }
-
-    // ── Estado 2: sin sesión — FIX del bug de prod: nunca un spinner
-    // infinito, siempre un prompt de login claro. ───────────────────────
-    if (!user) {
-        return (
-            <main id="main-content" className="orders-page orders-page--empty">
-                <h1 className="orders-heading">
-                    Mis <span>Pedidos</span>
-                </h1>
-                <div id="ordersList">
-                    <div className="orders-empty" role="status">
-                        <div className="orders-empty__icon" aria-hidden="true">
-                            <PackageIcon />
-                        </div>
-                        <h2 className="orders-empty__title">Iniciá sesión para ver tus pedidos</h2>
-                        <p className="orders-empty__desc">
-                            Ingresá con tu cuenta VOLT para ver el detalle y el estado de envío de tus compras.
-                        </p>
-                        <button type="button" className="orders-empty__cta" onClick={() => openModal("login")}>
-                            Ingresar
-                        </button>
-                    </div>
-                </div>
-            </main>
-        );
-    }
+        return () => {
+            cancelled = true;
+            unsubscribe?.();
+        };
+    }, [user, rechecks]);
 
     // ── Estado 3: usuario logueado — pedidos cargando/vacíos/error/listado ──
     if (ordersState.status === "loading") {
         return <PageLoader />;
+    }
+
+    if (ordersState.status === "unverified") {
+        return (
+            <UnverifiedNotice
+                user={user}
+                rechecks={ordersState.rechecks}
+                onRecheck={() => setRechecks((n) => n + 1)}
+            />
+        );
     }
 
     if (ordersState.status === "empty") {
@@ -525,4 +623,41 @@ export default function MisPedidosPage() {
             </div>
         </main>
     );
+}
+
+export default function MisPedidosPage() {
+    const { user, loading: authLoading, openModal } = useAuth();
+
+    // ── Estado 1: auth resolviéndose (breve, real) ──────────────────────
+    if (authLoading) {
+        return <PageLoader />;
+    }
+
+    // ── Estado 2: sin sesión — FIX del bug de prod: nunca un spinner
+    // infinito, siempre un prompt de login claro. ───────────────────────
+    if (!user) {
+        return (
+            <main id="main-content" className="orders-page orders-page--empty">
+                <h1 className="orders-heading">
+                    Mis <span>Pedidos</span>
+                </h1>
+                <div id="ordersList">
+                    <div className="orders-empty" role="status">
+                        <div className="orders-empty__icon" aria-hidden="true">
+                            <PackageIcon />
+                        </div>
+                        <h2 className="orders-empty__title">Iniciá sesión para ver tus pedidos</h2>
+                        <p className="orders-empty__desc">
+                            Ingresá con tu cuenta VOLT para ver el detalle y el estado de envío de tus compras.
+                        </p>
+                        <button type="button" className="orders-empty__cta" onClick={() => openModal("login")}>
+                            Ingresar
+                        </button>
+                    </div>
+                </div>
+            </main>
+        );
+    }
+
+    return <OrdersView key={user.uid} user={user} />;
 }

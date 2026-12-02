@@ -15,6 +15,7 @@ import {
     GoogleAuthProvider,
     getAdditionalUserInfo,
     sendPasswordResetEmail,
+    sendEmailVerification,
     signOut,
     type User,
 } from "firebase/auth";
@@ -110,6 +111,27 @@ export async function registerEmail(name: string, email: string, password: strin
     await updateProfile(cred.user, { displayName: name }); // legacy:258
     await createUserProfile(cred.user, name); // legacy:261-270 (displayName: name)
     sendWelcomeEmail(cred.user, displayName(cred.user)); // legacy:272-281 (name: this._userName(cred.user))
+    sendVerificationEmail(cred.user).catch(() => {}); // fire-and-forget: un fallo no rompe el registro
+}
+
+/** Manda el mail de verificación en español; vuelve a /mis-pedidos al confirmar. */
+export async function sendVerificationEmail(user: User): Promise<void> {
+    auth.languageCode = "es";
+    await sendEmailVerification(user, { url: `${window.location.origin}/mis-pedidos` });
+}
+
+/**
+ * ¿La sesión puede leer pedidos? Las reglas de Firestore miran el claim
+ * `email_verified` del ID TOKEN, no `user.emailVerified`: tras verificar, el
+ * token cacheado sigue en false hasta 1 h, por eso se fuerza el refresh.
+ * Los errores de red se propagan (no equivalen a "no verificado").
+ */
+export async function canReadOrders(user: User): Promise<boolean> {
+    if ((await user.getIdTokenResult()).claims.email_verified === true) return true;
+    await user.reload();
+    if (!user.emailVerified) return false;
+    await user.getIdToken(true);
+    return true;
 }
 
 export async function signInGoogle(): Promise<void> {

@@ -17,11 +17,14 @@ service cloud.firestore {
     }
 
     // Pedidos: escritura solo por Admin SDK del backend (allow write: if false bloquea clientes).
-    //          Lectura para admin, o para el usuario dueño de la orden (por email).
+    //          Lectura para admin, o para el dueño de la orden (por email) SOLO si
+    //          ese email está verificado: el signup email/password no verifica, y
+    //          sin esto cualquiera se registra con el mail de un cliente y lee sus datos.
     match /orders/{orderId} {
       allow read: if request.auth != null &&
         (request.auth.token.admin == true ||
-         resource.data.customer.email == request.auth.token.email);
+         (request.auth.token.email_verified == true &&
+          resource.data.customer.email == request.auth.token.email));
       allow write: if false;
     }
 
