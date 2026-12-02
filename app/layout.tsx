@@ -95,6 +95,21 @@ export default function RootLayout({
       className={`${teko.variable} ${dmMono.variable}`}
     >
       <body>
+        {/* Init de GA4 como <script> normal (sincrónico) y no next/script
+            afterInteractive: así `gtag` y el `config` existen antes de que
+            corra cualquier efecto de React (un evento disparado antes del
+            config se pierde). `ga-disable-<ID>` es el mecanismo nativo de GA
+            para no enviar: se activa fuera de producción y en navegadores
+            automatizados; el dataLayer se llena igual (testeable). */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: String.raw`window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+if (!/^(www\.)?voltculture\.com\.ar$/.test(location.hostname) || navigator.webdriver) window['ga-disable-G-V8T1VZYLVB'] = true;
+gtag('js', new Date());
+gtag('config', 'G-V8T1VZYLVB');`,
+          }}
+        />
         {/* GA4 — ported from legacy/index.html's inline gtag snippet (also
             present, identically, on every other legacy page's <head>).
             afterInteractive: loads after hydration, doesn't block first
@@ -105,14 +120,6 @@ export default function RootLayout({
             site either (it had no client router) — left as a future
             enhancement, not required for parity. */}
         <Script src="https://www.googletagmanager.com/gtag/js?id=G-V8T1VZYLVB" strategy="afterInteractive" />
-        <Script id="ga4-init" strategy="afterInteractive">
-          {`
-            window.dataLayer = window.dataLayer || [];
-            function gtag(){dataLayer.push(arguments);}
-            gtag('js', new Date());
-            gtag('config', 'G-V8T1VZYLVB');
-          `}
-        </Script>
         <AuthProvider>
           <CartOffcanvasProvider>
             <CheckoutProvider>

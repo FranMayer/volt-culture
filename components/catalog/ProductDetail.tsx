@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { trackItems } from "@/lib/analytics";
 import type { Product } from "@/lib/types";
 import { cartLineKey } from "@/lib/types";
 import { useCartStore } from "@/lib/cart/store";
@@ -43,6 +44,14 @@ export default function ProductDetail({ product }: { product: Product }) {
     const idx = gallery.indexOf(initialImage);
     return idx >= 0 ? idx : 0;
   });
+
+  // GA4 view_item: una vez por producto visto (no por color/talle ni re-render).
+  const viewedId = useRef<string | null>(null);
+  useEffect(() => {
+    if (viewedId.current === product.id) return;
+    viewedId.current = product.id;
+    trackItems("view_item", [{ id: product.id, title: product.name, price: product.price, quantity: 1 }]);
+  }, [product]);
 
   const available = isAvailable(product, selectedSize);
   const typeLabel = getProductTypeLabel(product);

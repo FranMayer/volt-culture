@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import ClearCartOnSuccess from "@/components/order-result/ClearCartOnSuccess";
+import TrackPurchase from "@/components/order-result/TrackPurchase";
 
 // legacy/pages/success.html <meta name="robots" content="noindex, nofollow">
 export const metadata: Metadata = {
@@ -54,6 +55,7 @@ export default async function SuccessPage({
                 </div>
             </div>
             <ClearCartOnSuccess />
+            <TrackPurchase orderId={orderId} />
         </main>
     );
 }
