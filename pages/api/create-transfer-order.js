@@ -5,10 +5,13 @@
  * disponibilidad server-side. La confirmación se dispara cuando el admin
  * marca la orden como `paid` desde el panel (ver pages/api/notify-status.js).
  *
- * No integra Mercado Pago ni envía notificaciones al admin al crear.
+ * No integra Mercado Pago. Al crear, manda (best-effort, con await) un mail al
+ * cliente con los datos para transferir y otro al admin avisando que hay un
+ * pedido pendiente; un fallo de mail nunca hace fallar la creación.
  *
  * Variables de entorno (Vercel / hosting):
  *   FIREBASE_PROJECT_ID, FIREBASE_CLIENT_EMAIL, FIREBASE_PRIVATE_KEY
+ *   RESEND_API_KEY (opcional: sin ella no se mandan los mails)
  */
 
 import { FieldValue } from 'firebase-admin/firestore';
@@ -18,6 +21,15 @@ import { applyRateLimit } from '@/lib/server/rate-limit';
 import { SHIPPING_CONFIG } from '@/lib/shipping-config';
 import { normalizeCouponCode, isCouponValid, computeCouponDiscount } from '@/lib/server/coupons';
 import { computePromo2x1 } from '@/lib/promo2x1';
+import { Resend } from 'resend';
+import { normalizeEmail } from '@/lib/server/mail';
+import { sendTransferEmails } from '@/lib/server/transfer-emails';
+
+// Los dos mails suman hasta 10 s después de guardar la orden: un corte por el
+// límite default dejaría la orden creada y el cliente reintentando (duplicado).
+export const config = {
+    maxDuration: 30
+};
 
 const TRANSFER_DISCOUNT_RATE = 0.10;
 
@@ -128,6 +140,11 @@ export default async function handler(req, res) {
         if (!customer?.name || !customer?.phone || !customer?.email) {
             return res.status(400).json({ error: 'Faltan datos del cliente (nombre, teléfono y email)' });
         }
+        const emailNorm = normalizeEmail(customer.email);
+        if (emailNorm.error) {
+            return res.status(400).json({ error: emailNorm.error });
+        }
+        const customerEmail = emailNorm.email;
         const dni = String(customer?.dni || '').trim();
         if (!/^\d{7,8}$/.test(dni)) {
             return res.status(400).json({ error: 'DNI inválido: debe tener 7 u 8 dígitos, sin puntos ni espacios.' });
@@ -175,10 +192,12 @@ export default async function handler(req, res) {
         }
 
         const db = adminDb();
+        // Datos verificados contra Firestore para el mail al cliente (no confiamos en el body).
+        const mailItems = [];
 
         try {
             await db.runTransaction(async (t) => {
-                for (const item of normalizedItems) {
+                for (const [idx, item] of normalizedItems.entries()) {
                     const pref = db.collection('products').doc(item.id);
                     const snap = await t.get(pref);
                     if (!snap.exists) {
@@ -208,6 +227,18 @@ export default async function handler(req, res) {
                         err.code = 'UNAVAILABLE';
                         throw err;
                     }
+                    // variantColor/variantSize no se validan contra el producto al crear la
+                    // orden: al mail del cliente solo entran si coinciden con una variante real.
+                    const same = (a, b) => String(a || '').trim().toUpperCase() === String(b || '').trim().toUpperCase();
+                    // Solo es para el mail: un doc malformado no puede impedir la compra.
+                    const colorOk = item.variantColor && Array.isArray(data.variants) && data.variants.some((v) => same(v?.color, item.variantColor));
+                    const sizeOk = item.variantSize && Array.isArray(data.sizes) && data.sizes.some((s) => same(s?.size, item.variantSize));
+                    mailItems[idx] = {
+                        title: data.title || data.name || 'Producto',
+                        quantity: item.quantity,
+                        variantColor: colorOk ? item.variantColor : '',
+                        variantSize: sizeOk ? item.variantSize : ''
+                    };
                 }
             });
         } catch (e) {
@@ -281,7 +312,7 @@ export default async function handler(req, res) {
                 customer: {
                     name: String(customer.name).trim(),
                     phone: String(customer.phone).trim(),
-                    email: String(customer.email).trim(),
+                    email: customerEmail,
                     dni
                 },
                 shipping,
@@ -314,6 +345,19 @@ export default async function handler(req, res) {
                 console.warn('[create-transfer-order] No se pudo incrementar usedCount del cupón:', e.message);
             }
         }
+
+        // Mails con await (en Vercel una promesa suelta se congela al responder). Nunca lanzan.
+        await sendTransferEmails({
+            orderId,
+            customerName: String(customer.name).trim(),
+            email: customerEmail,
+            phone: String(customer.phone).trim(),
+            total,
+            items: mailItems,
+            adminItems: normalizedItems,
+            shipping,
+            shippingLabel: SHIPPING_CONFIG[shipping.type].label
+        }, (key) => new Resend(key));
 
         return res.status(200).json({
             orderId,

@@ -3,6 +3,7 @@ import { Resend } from 'resend';
 import { adminDb } from '@/lib/firebase/admin';
 import { formatShippingBlockClientHtml } from '@/lib/server/shipping-email';
 import { verifyAdmin } from '@/lib/server/verify-admin';
+import { sendMail, escapeHtml, MAIL_FROM } from '@/lib/server/mail';
 
 const STATUS_SUBJECTS = {
     paid:            'Tu pedido VOLT fue confirmado ✅',
@@ -193,12 +194,12 @@ export default async function handler(req, res) {
             ? items.map(i => {
                 const qty = Number(i.quantity || 1);
                 const price = Number(i.price || 0);
-                return `<li style="margin:0 0 6px 0;">${i.title || 'Producto'} x${qty} — $${price.toLocaleString('es-AR')}</li>`;
+                return `<li style="margin:0 0 6px 0;">${escapeHtml(i.title || 'Producto')} x${qty} — $${price.toLocaleString('es-AR')}</li>`;
             }).join('')
             : '<li>Sin detalle de productos</li>';
 
         const subject = STATUS_SUBJECTS[status];
-        const mainMsg = buildStatusMessage(status, customerName, order);
+        const mainMsg = buildStatusMessage(status, escapeHtml(customerName), order);
         const shippingHtml = formatShippingBlockClientHtml(order);
 
         let trackingHtml = '';
@@ -215,26 +216,32 @@ export default async function handler(req, res) {
                     </div>`;
         }
 
-        const resend = new Resend(process.env.RESEND_API_KEY);
-        await resend.emails.send({
-            from: 'VOLT Store <noreply@voltculture.com.ar>',
-            to: customerEmail,
-            subject,
-            html: `
-                <div style="background:#0b0b0b;color:#f2f2f2;padding:32px 24px;font-family:Arial,Helvetica,sans-serif;line-height:1.6;max-width:560px;margin:0 auto;">
-                    <h1 style="margin:0 0 16px 0;color:#c1121f;font-size:22px;letter-spacing:0.05em;">⚡ VOLT</h1>
-                    <p style="margin:0 0 16px 0;font-size:16px;">${mainMsg}</p>
-                    ${trackingHtml}
-                    <p style="margin:0 0 8px 0;"><strong>Número de orden:</strong> ${order.orderId || orderId}</p>
-                    <p style="margin:0 0 16px 0;"><strong>Total:</strong> $${total.toLocaleString('es-AR')}</p>
-                    <h2 style="margin:0 0 8px 0;color:#c1121f;font-size:16px;">Envío</h2>
-                    ${shippingHtml}
-                    <h2 style="margin:0 0 8px 0;color:#c1121f;font-size:16px;">Productos</h2>
-                    <ul style="margin:0 0 24px 18px;padding:0;">${itemsHtml}</ul>
-                    <p style="margin:0;color:#888;font-size:12px;">VOLT — Motorsport Culture · voltculture.com.ar</p>
-                </div>
-            `
-        });
+        try {
+            const resend = new Resend(process.env.RESEND_API_KEY);
+            await sendMail(resend, {
+                from: MAIL_FROM,
+                to: customerEmail,
+                subject,
+                html: `
+                    <div style="background:#0b0b0b;color:#f2f2f2;padding:32px 24px;font-family:Arial,Helvetica,sans-serif;line-height:1.6;max-width:560px;margin:0 auto;">
+                        <h1 style="margin:0 0 16px 0;color:#c1121f;font-size:22px;letter-spacing:0.05em;">⚡ VOLT</h1>
+                        <p style="margin:0 0 16px 0;font-size:16px;">${mainMsg}</p>
+                        ${trackingHtml}
+                        <p style="margin:0 0 8px 0;"><strong>Número de orden:</strong> ${escapeHtml(order.orderId || orderId)}</p>
+                        <p style="margin:0 0 16px 0;"><strong>Total:</strong> $${total.toLocaleString('es-AR')}</p>
+                        <h2 style="margin:0 0 8px 0;color:#c1121f;font-size:16px;">Envío</h2>
+                        ${shippingHtml}
+                        <h2 style="margin:0 0 8px 0;color:#c1121f;font-size:16px;">Productos</h2>
+                        <ul style="margin:0 0 24px 18px;padding:0;">${itemsHtml}</ul>
+                        <p style="margin:0;color:#888;font-size:12px;">VOLT — Motorsport Culture · voltculture.com.ar</p>
+                    </div>
+                `
+            });
+        } catch (mailErr) {
+            // El estado YA cambió: no es un 500, solo avisamos que el mail no salió.
+            console.error(`[notify-status] Mail no enviado (orden ${orderId}):`, mailErr.message);
+            return res.status(200).json({ ok: true, emailSent: false });
+        }
 
         return res.status(200).json({ ok: true, emailSent: true });
     } catch (err) {

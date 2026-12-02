@@ -6,6 +6,7 @@ import { applyRateLimit } from '@/lib/server/rate-limit';
 import { SHIPPING_CONFIG } from '@/lib/shipping-config';
 import { normalizeCouponCode, isCouponValid } from '@/lib/server/coupons';
 import { computePromo2x1, repartirDescuentoEnItems } from '@/lib/promo2x1';
+import { normalizeEmail } from '@/lib/server/mail';
 
 function generateOrderId() {
     const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
@@ -134,6 +135,11 @@ export default async function handler(req, res) {
         if (!customer?.name || !customer?.phone || !customer?.email) {
             return res.status(400).json({ error: 'Faltan datos del cliente (nombre, teléfono y email)' });
         }
+        const emailNorm = normalizeEmail(customer.email);
+        if (emailNorm.error) {
+            return res.status(400).json({ error: emailNorm.error });
+        }
+        const customerEmail = emailNorm.email;
         const dni = String(customer?.dni || '').trim();
         if (!/^\d{7,8}$/.test(dni)) {
             return res.status(400).json({ error: 'DNI inválido: debe tener 7 u 8 dígitos, sin puntos ni espacios.' });
@@ -286,7 +292,7 @@ export default async function handler(req, res) {
                 customer: {
                     name: String(customer.name).trim(),
                     phone: String(customer.phone).trim(),
-                    email: String(customer.email).trim(),
+                    email: customerEmail,
                     dni
                 },
                 shipping,
@@ -362,7 +368,7 @@ export default async function handler(req, res) {
                         order_id: orderId,
                         customer_name: String(customer.name).trim(),
                         customer_phone: String(customer.phone).trim(),
-                        customer_email: String(customer.email).trim(),
+                        customer_email: customerEmail,
                         shipping_option: shipping.type,
                         shipping_summary: shippingSummaryLine(shipping)
                     }

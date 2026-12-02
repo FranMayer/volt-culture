@@ -25,16 +25,9 @@ import {
 // as-is, same approach as components/auth/AuthModal.tsx and
 // components/layout/CartOffcanvas.tsx for Bootstrap's modal JS.
 
+import { TRANSFER_BANK, WHATSAPP_NUMBER } from "@/lib/bank-info";
+
 const CUSTOMER_STORAGE_KEY = "volt_checkout_customer";
-const WHATSAPP_NUMBER = "5493518588127";
-const TRANSFER_BANK = {
-    banco: "Banco Santander",
-    cuenta: "Caja de Ahorro en Pesos 064-371679/1",
-    cbu: "0720064988000037167918",
-    alias: "franmayer96",
-    titular: "FRANCO EZEQUIEL MAYER",
-    cuit: "CUIT 20-39693593-8",
-};
 
 const ARGENTINE_PROVINCES = [
     "Buenos Aires",

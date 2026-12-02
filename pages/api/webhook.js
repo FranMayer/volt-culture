@@ -9,6 +9,7 @@ import {
     formatShippingWhatsAppBlock
 } from '@/lib/server/shipping-email';
 import { sendAdminWhatsApp } from '@/lib/server/whatsapp';
+import { sendMail, ADMIN_SALE_EMAIL, MAIL_FROM } from '@/lib/server/mail';
 
 // NOTA (F2): la verificación de firma HMAC de MercadoPago (verifyMpSignature)
 // usa solo `data.id` (del body ya parseado) + los headers x-signature/x-request-id —
@@ -26,8 +27,6 @@ import { sendAdminWhatsApp } from '@/lib/server/whatsapp';
 export const config = {
     maxDuration: 30
 };
-
-const ADMIN_SALE_EMAIL = 'volt.streetcba@gmail.com';
 
 function isProductionEnv() {
     return process.env.VERCEL_ENV === 'production';
@@ -269,6 +268,8 @@ export default async function handler(req, res) {
                         return res.status(200).json({ received: true });
                     }
 
+                    // Si el mail al cliente falla, el del admin lo avisa (el webhook igual responde 200).
+                    let customerMailFailed = false;
                     try {
                         if (!process.env.RESEND_API_KEY) {
                             throw new Error('RESEND_API_KEY no configurada');
@@ -292,8 +293,8 @@ export default async function handler(req, res) {
                         const shippingHtml = formatShippingBlockClientHtml(orderData);
 
                         const resend = new Resend(process.env.RESEND_API_KEY);
-                        await resend.emails.send({
-                            from: 'VOLT Store <noreply@voltculture.com.ar>',
+                        await sendMail(resend, {
+                            from: MAIL_FROM,
                             to: customerEmail,
                             subject: `Tu pedido VOLT #${orderId} fue confirmado ✅`,
                             html: `
@@ -311,7 +312,8 @@ export default async function handler(req, res) {
                             `
                         });
                     } catch (mailError) {
-                        console.error('Error enviando email de confirmación al cliente:', mailError.message);
+                        customerMailFailed = true;
+                        console.error(`Error enviando email de confirmación al cliente (orden ${orderId}):`, mailError.message);
                     }
 
                     try {
@@ -329,13 +331,14 @@ export default async function handler(req, res) {
                         const shippingAdminHtml = formatShippingBlockAdminHtml(orderData);
 
                         const resend = new Resend(process.env.RESEND_API_KEY);
-                        await resend.emails.send({
-                            from: 'VOLT Store <noreply@voltculture.com.ar>',
+                        await sendMail(resend, {
+                            from: MAIL_FROM,
                             to: ADMIN_SALE_EMAIL,
                             subject: `🏁 Nueva venta VOLT — Orden #${orderId}`,
                             html: `
                                 <div style="background:#0b0b0b;color:#f2f2f2;padding:24px;font-family:Arial,Helvetica,sans-serif;line-height:1.5;">
                                     <h1 style="margin:0 0 12px 0;color:#c1121f;font-size:22px;">Nueva venta confirmada</h1>
+                                    ${customerMailFailed ? '<p style="margin:0 0 12px 0;padding:12px;background:#3a0a0e;border:1px solid #c1121f;">⚠️ No pudimos confirmar el envío del mail al cliente — avisale vos.</p>' : ''}
                                     <p style="margin:0 0 8px 0;"><strong>Orden:</strong> ${escapeHtmlAttr(orderId)}</p>
                                     <p style="margin:0 0 8px 0;"><strong>Cliente:</strong> ${escapeHtmlAttr(customer.name || '-')}</p>
                                     <p style="margin:0 0 8px 0;"><strong>Email:</strong> ${escapeHtmlAttr(customer.email || '-')}</p>
