@@ -148,8 +148,10 @@ export default function OrdersTab() {
     async function handleStatusChanged(orderId: string, status: OrderStatus, trackingNumber: string) {
         const payload: Record<string, unknown> = { orderId, status };
         if (status === "shipped") payload.trackingNumber = trackingNumber;
-        await adminFetchJson("/api/notify-status", { method: "POST", body: JSON.stringify(payload) });
+        const resp = await adminFetchJson<{ emailSent?: boolean }>("/api/notify-status", { method: "POST", body: JSON.stringify(payload) });
         await load();
+        // El estado ya cambió; solo el mail no salió (falló Resend o faltaba email/API key).
+        if (resp?.emailSent === false) alert("⚠️ El estado se guardó, pero el mail al cliente NO salió. Avisale vos.");
     }
 
     return (

@@ -2,6 +2,7 @@ import { Resend } from 'resend';
 import { FieldValue } from 'firebase-admin/firestore';
 import { adminAuth, adminDb } from '@/lib/firebase/admin';
 import { applyRateLimit } from '@/lib/server/rate-limit';
+import { sendMail, MAIL_FROM } from '@/lib/server/mail';
 
 function escapeHtml(text) {
     return String(text)
@@ -67,8 +68,8 @@ export default async function handler(req, res) {
     try {
         const resend = new Resend(process.env.RESEND_API_KEY);
 
-        const { error } = await resend.emails.send({
-            from:    'VOLT Store <noreply@voltculture.com.ar>',
+        await sendMail(resend, {
+            from:    MAIL_FROM,
             to:      tokenEmail,
             subject: `¡Bienvenido/a a VOLT, ${name}!`,
             html: `
@@ -139,7 +140,6 @@ export default async function handler(req, res) {
 </body>
 </html>`
         });
-        if (error) throw new Error(error.message || 'resend error');
 
         return res.status(200).json({ ok: true });
     } catch (err) {
