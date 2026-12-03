@@ -53,6 +53,10 @@ test("página de producto: título, precio, imagen y controles no tapados", asyn
     await expectNotCovered(page, h1, "título del producto (h1.pp-title)");
     await expectNotCovered(page, price, "precio (.pp-price)");
     await expectNotCovered(page, buyButton, "botón de compra (.add-to-cart)");
+
+    const personalize = page.locator("a.product-personalize-link");
+    await expect(personalize).toHaveAttribute("href", "/personalizacion");
+    await expectNotCovered(page, personalize, "link a /personalizacion");
 });
 
 test("catálogo: el título es un link real a /producto/ y el click simple abre el quick-view", async ({ page }) => {
@@ -65,6 +69,10 @@ test("catálogo: el título es un link real a /producto/ y el click simple abre 
     await link.click();
     await expect(page).toHaveURL(/\/catalogo/); // no navegó
     await expect(page.locator(".product-quickview__dialog")).toBeVisible();
+
+    const personalize = page.locator(".product-quickview__dialog a.product-personalize-link");
+    await expect(personalize).toHaveAttribute("href", "/personalizacion");
+    await expectNotCovered(page, personalize, "link a /personalizacion (quick-view)");
 });
 
 test("catálogo: ctrl-click en el título no abre el quick-view", async ({ page }) => {
