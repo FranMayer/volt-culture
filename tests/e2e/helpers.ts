@@ -55,6 +55,19 @@ export async function seedCart(page: Page, items: CartItem[]) {
 }
 
 /**
+ * Espera a que React haya hidratado el primer `.product-card`: el HTML estático
+ * (o el fallback de Suspense en un build de prod) trae las cards sin handlers,
+ * y un click antes de hidratar no hace nada. Hidratar deja `__reactProps$*` en
+ * el nodo del DOM — señal real, sin sleeps fijos.
+ */
+export async function waitForCatalogHydrated(page: Page) {
+    await page.waitForFunction(() => {
+        const card = document.querySelector(".product-card");
+        return !!card && Object.keys(card).some((k) => k.startsWith("__reactProps$"));
+    });
+}
+
+/**
  * Abre el quick-view del primer producto del catálogo. Asume que `page` ya
  * está en /catalogo (o navega ahí si no). Devuelve el locator del diálogo,
  * ya esperado visible.
@@ -65,6 +78,7 @@ export async function openFirstQuickView(page: Page): Promise<Locator> {
     }
     const firstCard = page.locator(".product-card").first();
     await expect(firstCard).toBeVisible();
+    await waitForCatalogHydrated(page);
     await firstCard.locator(".product-expand-toggle").click();
     const dialog = page.locator(".product-quickview__dialog");
     await expect(dialog).toBeVisible();

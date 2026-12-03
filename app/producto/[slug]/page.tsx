@@ -1,7 +1,7 @@
 import { notFound, permanentRedirect } from "next/navigation";
 import type { Metadata } from "next";
 import { cache } from "react";
-import { getById } from "@/lib/products";
+import { getById, productForClient } from "@/lib/products";
 import { adminDb } from "@/lib/firebase/admin";
 import { buildImageArray, isAvailable, productPath, slugify } from "@/lib/catalog-helpers";
 import { siteUrl } from "@/lib/seo";
@@ -134,32 +134,6 @@ export default async function ProductPage({ params }: { params: Promise<Params> 
     ],
   };
 
-  // Whitelist (no blacklist) de los campos que ProductDetail y los helpers de
-  // lib/catalog-helpers.js que consume realmente leen de `product`. `product`
-  // puede traer campos Timestamp de Firestore (createdAt/updatedAt/deletedAt
-  // en soft-deletes) que son instancias de clase, no plain objects: cruzar el
-  // límite Server -> Client ("use client" en ProductDetail) con cualquiera de
-  // ellos revienta con "Only plain objects can be passed to Client
-  // Components". Whitelistear en vez de strippear timestamps puntuales mata
-  // la clase de bug entera, no solo el campo que la disparó.
-  const productForClient: Product = {
-    id: product.id,
-    name: product.name,
-    description: product.description,
-    price: product.price,
-    stock: product.stock,
-    available: product.available,
-    promo2x1: product.promo2x1,
-    category: product.category,
-    image: product.image,
-    images: product.images,
-    variantImages: product.variantImages,
-    imagesByColor: product.imagesByColor,
-    variants: product.variants,
-    sizes: product.sizes,
-    active: product.active,
-  };
-
   const shortDesc = desc.slice(0, 160);
 
   return (
@@ -181,7 +155,7 @@ export default async function ProductPage({ params }: { params: Promise<Params> 
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbLd).replace(/</g, "\\u003c") }}
       />
-      <ProductDetail product={productForClient} />
+      <ProductDetail product={productForClient(product)} />
     </main>
   );
 }

@@ -68,6 +68,74 @@ export async function getAll(category?: string | null, line?: string | null): Pr
     }
 }
 
+/**
+ * Productos activos para páginas server (ISR). A diferencia de getAll() NUNCA
+ * devuelve SAMPLE_PRODUCTS: un fallback de demo no puede quedar cacheado en el
+ * HTML.
+ *
+ * Ante error (o snapshot vacío servido desde caché, que es lo que getDocs
+ * devuelve estando offline): en runtime TIRA, así Next descarta la
+ * regeneración y sigue sirviendo la última página buena en vez de pisarla con
+ * una vacía por 1h. Solo durante `next build` (no hay página previa que
+ * conservar) loguea y devuelve [] — las páginas salen igual y el cliente
+ * reintenta por su cuenta.
+ */
+export async function getAllForServer(): Promise<Product[]> {
+    try {
+        const snapshot = await getDocs(query(collection(db, COLLECTION), where('active', '==', true)));
+        if (snapshot.empty && snapshot.metadata.fromCache) throw new Error('snapshot vacío desde caché (offline)');
+        return snapshot.docs.map((d) => normalizeProduct({ id: d.id, ...d.data() }));
+    } catch (err) {
+        if (process.env.NEXT_PHASE === 'phase-production-build') {
+            console.error('lib/products: Firestore falló al leer el catálogo durante el build', err);
+            return [];
+        }
+        throw err;
+    }
+}
+
+/**
+ * Whitelist (no blacklist) de los campos que leen catálogo, home, ProductDetail
+ * y los helpers. Un Product de Firestore puede traer Timestamps (createdAt/
+ * updatedAt/deletedAt), que son instancias de clase: cruzar Server -> Client con
+ * uno revienta con "Only plain objects can be passed to Client Components".
+ * Whitelistear mata la clase de bug entera, no solo el campo que la disparó.
+ */
+export function productForClient(product: Product): Product {
+    return {
+        id: product.id,
+        name: product.name,
+        description: product.description,
+        price: product.price,
+        stock: product.stock,
+        available: product.available,
+        promo2x1: product.promo2x1,
+        category: product.category,
+        line: product.line,
+        limited: product.limited,
+        featured: product.featured,
+        featuredOrder: product.featuredOrder,
+        image: product.image,
+        imageUrl: product.imageUrl,
+        images: product.images,
+        variantImages: product.variantImages,
+        imagesByColor: product.imagesByColor,
+        variants: product.variants,
+        sizes: product.sizes,
+        active: product.active,
+    };
+}
+
+const FEATURED_LIMIT = 8;
+
+/** Mismo criterio que legacy/js/home-featured.js: `featured` por featuredOrder, o todo el catálogo si no hay ninguno marcado. */
+export function pickFeatured(all: Product[]): Product[] {
+    const flagged = all
+        .filter((p) => p.featured === true)
+        .sort((a, b) => (a.featuredOrder ?? Infinity) - (b.featuredOrder ?? Infinity));
+    return (flagged.length ? flagged : all).slice(0, FEATURED_LIMIT);
+}
+
 /** Un producto por id (activo o no — sin filtro `active`, igual que el original). */
 export async function getById(id: string): Promise<Product | null> {
     try {
