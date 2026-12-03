@@ -92,11 +92,11 @@ test("catálogo: ?product=<id> abre el quick-view", async ({ page }) => {
     await expect(page.locator(".product-quickview__dialog")).toBeVisible();
 });
 
-test("catálogo: ?line=f1 muestra menos cards que el catálogo completo", async ({ page }) => {
+test("catálogo: /catalogo/f1 muestra menos cards que el catálogo completo", async ({ page }) => {
     await page.goto("/catalogo");
     await expect(page.locator(".product-card").first()).toBeVisible();
     const all = await page.locator(".product-card").count();
-    await page.goto("/catalogo?line=f1");
+    await page.goto("/catalogo/f1");
     // En prod primero se sirve el fallback sin filtrar: esperar al filtro real.
     await expect(page.locator(".product-card")).not.toHaveCount(all);
     const f1 = await page.locator(".product-card").count();

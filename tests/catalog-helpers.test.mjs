@@ -15,6 +15,7 @@ import {
     productPath,
     matchFilterFromQuery,
     catalogHref,
+    PRODUCTION_LINES,
     buildImageArray,
     sortAvailableFirst,
 } from '../lib/catalog-helpers.js';
@@ -139,9 +140,11 @@ console.log('catalog-helpers.test.mjs OK');
 
 // ── catalogHref: link propio por categoría, round-trip con matchFilterFromQuery ──
 assert.equal(catalogHref({ line: 'all', category: 'all' }), '/catalogo', 'sin filtro -> URL limpia');
-assert.equal(catalogHref({ line: 'F1', category: 'all' }), '/catalogo?line=f1');
+assert.equal(catalogHref({ line: 'F1', category: 'all' }), '/catalogo/f1');
 assert.equal(catalogHref({ line: 'all', category: 'Remeras' }), '/catalogo?cat=remeras');
-assert.equal(catalogHref({ line: 'JDM', category: 'Buzos' }), '/catalogo?line=jdm&cat=buzos');
+assert.equal(catalogHref({ line: 'F1', category: 'Remeras' }), '/catalogo/f1?cat=remeras');
+assert.equal(catalogHref({ line: 'GT', category: 'all' }), '/catalogo/gt');
+assert.equal(catalogHref({ line: 'JDM', category: 'Buzos' }), '/catalogo/jdm?cat=buzos');
 assert.equal(catalogHref(), '/catalogo', 'sin argumento no explota');
 
 for (const state of [
@@ -150,9 +153,14 @@ for (const state of [
     { line: 'all', category: 'Gorras' },
     { line: 'GT', category: 'Pantalones' },
     { line: 'TC', category: 'Remeras' },
+    { line: 'F1', category: 'Remeras' },
+    { line: 'JDM', category: 'all' },
 ]) {
-    const params = new URLSearchParams(catalogHref(state).split('?')[1] || '');
-    const back = matchFilterFromQuery(params.get('line'), params.get('cat')) ?? { line: 'all', category: 'all' };
+    // la estética viaja en la ruta (/catalogo/<line>), la prenda en ?cat=
+    const [path, qs] = catalogHref(state).split('?');
+    const params = new URLSearchParams(qs || '');
+    const seg = path.split('/')[2] || null;
+    const back = matchFilterFromQuery(seg, params.get('cat')) ?? { line: 'all', category: 'all' };
     assert.deepEqual(back, state, `round-trip de ${JSON.stringify(state)}`);
 }
 
@@ -172,3 +180,12 @@ assert.deepEqual(
 );
 assert.deepEqual(mixed, mixedCopy, 'el array original no se modifica');
 assert.deepEqual(sortAvailableFirst([]), []);
+
+// ── PRODUCTION_LINES: copy SEO completo para /catalogo/<id> ─────────────────
+for (const l of PRODUCTION_LINES) {
+    for (const k of ['title', 'description', 'heading', 'intro']) {
+        assert.ok(typeof l[k] === 'string' && l[k].length > 0, `${l.id}.${k} definido`);
+    }
+    assert.ok(l.description.length <= 200, `${l.id}.description razonable para meta`);
+}
+console.log('catalog-helpers line pages OK');

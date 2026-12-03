@@ -11,6 +11,22 @@ const nextConfig: NextConfig = {
   outputFileTracingRoot: path.join(__dirname),
   async redirects() {
     return [
+      // Links viejos /catalogo?line=f1 -> página propia. `cat`/`product` se
+      // conservan solos (Next re-agrega el query); el `line` sobrante lo ignora
+      // CatalogView en la ruta de estética, así que no hay loop.
+      // `has.value` distingue mayúsculas: se generan todas las combinaciones
+      // (?line=F1, ?line=Tc...) y todas apuntan a la página en minúscula.
+      ...["f1", "tc", "jdm", "gt"].flatMap((line) =>
+        [...line].reduce<string[]>(
+          (acc, ch) => acc.flatMap((a) => [a + ch, a + ch.toUpperCase()]),
+          [""]
+        ).map((value) => ({
+          source: "/catalogo",
+          has: [{ type: "query" as const, key: "line", value }],
+          destination: `/catalogo/${line}`,
+          permanent: true,
+        }))
+      ),
       {
         source: "/pages/catalogo.html",
         destination: "/catalogo",

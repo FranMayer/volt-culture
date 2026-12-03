@@ -17,10 +17,11 @@
  *   POST /api/revalidate
  *   Authorization: Bearer <idToken con claim admin>
  *   Body (JSON, opcional): { "slug"?: string }
- *     - siempre revalida "/", "/catalogo" y "/sitemap.xml"
+ *     - siempre revalida "/", "/catalogo", las páginas /catalogo/<línea> y "/sitemap.xml"
  *     - si viene `slug`, además revalida "/producto/<slug>"
  */
 import { revalidatePath } from 'next/cache';
+import { PRODUCTION_LINES } from '@/lib/catalog-helpers';
 import { checkAdminToken, extractBearerToken } from '@/lib/server/verify-admin';
 
 export async function POST(req: Request) {
@@ -45,8 +46,10 @@ export async function POST(req: Request) {
 
     revalidatePath('/');
     revalidatePath('/catalogo');
+    const linePaths = PRODUCTION_LINES.map((l) => `/catalogo/${l.id.toLowerCase()}`);
+    linePaths.forEach((p) => revalidatePath(p));
     revalidatePath('/sitemap.xml');
     if (slug) revalidatePath(`/producto/${slug}`);
 
-    return Response.json({ revalidated: true, paths: ['/', '/catalogo', '/sitemap.xml', ...(slug ? [`/producto/${slug}`] : [])] });
+    return Response.json({ revalidated: true, paths: ['/', '/catalogo', ...linePaths, '/sitemap.xml', ...(slug ? [`/producto/${slug}`] : [])] });
 }
