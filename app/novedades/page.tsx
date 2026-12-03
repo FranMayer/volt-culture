@@ -14,7 +14,7 @@ export const metadata: Metadata = pageMetadata({
 // Ported almost verbatim from legacy/pages/novedades.html's <main id="main-content">.
 // Navbar/Footer/WhatsApp float come from app/layout.tsx — not duplicated here.
 // News card links to catalog stay as plain <a> (matches legacy's full page nav;
-// query params like ?line=f1 are read by CatalogView's useSearchParams filter).
+// the line pages /catalogo/<line> are static routes; ?cat= is read by CatalogView).
 export default function NovedadesPage() {
   return (
     <main className="news-page" id="main-content">
@@ -36,7 +36,7 @@ export default function NovedadesPage() {
 
       <div className="news-feed">
         <article className="news-card reveal">
-          <a href="/catalogo?line=f1" className="news-card__media-link">
+          <a href="/catalogo/f1" className="news-card__media-link">
             <div className="news-card__media">
               <img
                 src="/images-brand/colapinto.jpg"
@@ -54,19 +54,19 @@ export default function NovedadesPage() {
               2026
             </time>
             <h2 className="news-card__heading">
-              <a href="/catalogo?line=f1">LÍNEA F1 — YA DISPONIBLE</a>
+              <a href="/catalogo/f1">LÍNEA F1 — YA DISPONIBLE</a>
             </h2>
             <p className="news-card__excerpt">
               La velocidad de la Fórmula 1, en la calle. Nueva línea de VOLT, disponible ahora en
               la tienda.
             </p>
-            <a href="/catalogo?line=f1" className="news-card__read">
+            <a href="/catalogo/f1" className="news-card__read">
               VER COLECCIÓN →
             </a>
           </div>
         </article>
         <article className="news-card reveal">
-          <a href="/catalogo" className="news-card__media-link">
+          <a href="/catalogo/tc" className="news-card__media-link">
             <div className="news-card__media">
               <img
                 src="/images-brand/tcverde.webp"
@@ -84,13 +84,13 @@ export default function NovedadesPage() {
               2026
             </time>
             <h2 className="news-card__heading">
-              <a href="/catalogo">LÍNEA TC — YA DISPONIBLE</a>
+              <a href="/catalogo/tc">LÍNEA TC — YA DISPONIBLE</a>
             </h2>
             <p className="news-card__excerpt">
               La primera línea de VOLT. Diseñada para los que viven a otro ritmo. Disponible ahora
               en la tienda.
             </p>
-            <a href="/catalogo" className="news-card__read">
+            <a href="/catalogo/tc" className="news-card__read">
               VER COLECCIÓN →
             </a>
           </div>

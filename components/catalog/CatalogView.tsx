@@ -4,7 +4,7 @@ import { Suspense, useEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import type { Product } from "@/lib/types";
 import { getAll, getProductImageFallback } from "@/lib/products";
-import { catalogHref, getProductGallery, matchFilterFromQuery, sortAvailableFirst } from "@/lib/catalog-helpers";
+import { PRODUCTION_LINES, catalogHref, getProductGallery, matchFilterFromQuery, sortAvailableFirst } from "@/lib/catalog-helpers";
 import CatalogFilterBar, { type FilterState } from "./CatalogFilterBar";
 import ProductCard from "./ProductCard";
 import QuickViewModal from "./QuickViewModal";
@@ -27,34 +27,39 @@ type LightboxState = { gallery: string[]; index: number; name: string };
 // maneja el deep-link, ni dispara efectos (los corre solo la instancia real).
 type CatalogQuery = { line: string | null; cat: string | null; product: string | null };
 
-function CatalogWithQuery({ initialProducts }: { initialProducts: Product[] }) {
+function CatalogWithQuery({ initialProducts, line }: { initialProducts: Product[]; line?: string }) {
   const searchParams = useSearchParams();
   const query: CatalogQuery = {
     line: searchParams?.get("line") ?? null,
     cat: searchParams?.get("cat") ?? null,
     product: searchParams?.get("product") ?? null,
   };
-  return <CatalogContent initialProducts={initialProducts} query={query} />;
+  return <CatalogContent initialProducts={initialProducts} query={query} line={line} />;
 }
 
-export default function CatalogView({ initialProducts = [] }: { initialProducts?: Product[] }) {
+// `line`: estética fija de la ruta /catalogo/<line> (id en mayúsculas). Va tanto
+// al fallback como al árbol real, así el HTML estático trae solo esa línea.
+export default function CatalogView({ initialProducts = [], line }: { initialProducts?: Product[]; line?: string }) {
   return (
-    <Suspense fallback={<CatalogContent initialProducts={initialProducts} query={null} />}>
-      <CatalogWithQuery initialProducts={initialProducts} />
+    <Suspense fallback={<CatalogContent initialProducts={initialProducts} query={null} line={line} />}>
+      <CatalogWithQuery initialProducts={initialProducts} line={line} />
     </Suspense>
   );
 }
 
-function CatalogContent({ initialProducts, query }: { initialProducts: Product[]; query: CatalogQuery | null }) {
+function CatalogContent({ initialProducts, query, line }: { initialProducts: Product[]; query: CatalogQuery | null; line?: string }) {
 
   // La URL es la fuente de verdad del filtro (no hay useState duplicado): cada
-  // categoría tiene link propio `/catalogo?line=f1&cat=remeras`, compartible,
+  // estética tiene ruta propia `/catalogo/f1` y la prenda `?cat=remeras`, compartible,
   // con back/forward del browser gratis. legacy applyCategoryFromQuery() corría
   // un segundo loadProducts() cuando `?line=`/`?cat=` matcheaba; acá el filtro
   // se aplica en memoria sobre el catálogo ya cargado, sin re-fetch.
   const router = useRouter();
+  const lineInfo = PRODUCTION_LINES.find((l) => l.id === line);
+  // En una ruta de estética manda la ruta (el `?line=` sobrante se ignora); en
+  // /catalogo plano sigue valiendo `?line=`.
   const filterState: FilterState =
-    (query && matchFilterFromQuery(query.line, query.cat)) ?? DEFAULT_FILTER;
+    matchFilterFromQuery(lineInfo ? lineInfo.id : query?.line, query?.cat) ?? DEFAULT_FILTER;
   // Con productos del server (ISR) no hay fetch ni loader; con [] (Firestore no
   // respondió al renderizar) queda el comportamiento de siempre: fetch de cliente.
   const hasInitial = initialProducts.length > 0;
@@ -187,9 +192,11 @@ function CatalogContent({ initialProducts, query }: { initialProducts: Product[]
             aria-hidden="true"
           />
           <p className="section-eyebrow">Catálogo</p>
-          <h1 className="shop-page-header__title">Tienda</h1>
+          <h1 className="shop-page-header__title">{lineInfo ? lineInfo.heading : "Tienda"}</h1>
           <p className="shop-page-header__desc">
-            Streetwear y motorsport — elegí categoría, talle y color. Agregá al carrito y elegí cómo pagar.
+            {lineInfo
+              ? lineInfo.intro
+              : "Streetwear y motorsport — elegí categoría, talle y color. Agregá al carrito y elegí cómo pagar."}
           </p>
         </header>
 

@@ -94,6 +94,24 @@ const tests = [
       return html.includes('<h1') && html.includes('href="/producto/');
     },
   },
+  ...[
+    ['f1', 'Remeras y buzos de F1'],
+    ['tc', 'Remeras y buzos de TC'],
+    ['jdm', 'Remeras y buzos JDM'],
+    ['gt', 'Remeras y buzos GT / Sports'],
+  ].map(([line, h1]) => ({
+    name: `CATÁLOGO /${line}: 200, H1 propio, links a /producto/, canonical propio`,
+    run: async () => {
+      const res = await fetch(`${BASE}/catalogo/${line}`);
+      const html = await res.text();
+      return (
+        res.status === 200 &&
+        html.includes(`>${h1}</h1>`) &&
+        html.includes('href="/producto/') &&
+        new RegExp(`<link rel="canonical" href="[^"]*/catalogo/${line}"`).test(html)
+      );
+    },
+  })),
   {
     name: 'NOVEDADES',
     run: async () => {

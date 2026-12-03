@@ -1,6 +1,6 @@
 import type { MetadataRoute } from 'next';
 import { getAllForServer } from '@/lib/products';
-import { productPath } from '@/lib/catalog-helpers';
+import { PRODUCTION_LINES, productPath } from '@/lib/catalog-helpers';
 import { siteUrl } from '@/lib/seo';
 
 // Reemplaza legacy/sitemap.xml (estático). about/envios/novedades ya existen
@@ -16,6 +16,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     const staticEntries: MetadataRoute.Sitemap = [
         { url: `${base}/`, changeFrequency: 'weekly', priority: 1.0 },
         { url: `${base}/catalogo`, changeFrequency: 'daily', priority: 0.95 },
+        ...PRODUCTION_LINES.map((l) => ({
+            url: `${base}/catalogo/${l.id.toLowerCase()}`,
+            changeFrequency: 'daily' as const,
+            priority: 0.9,
+        })),
         { url: `${base}/personalizacion`, changeFrequency: 'monthly', priority: 0.7 },
         { url: `${base}/novedades`, changeFrequency: 'weekly', priority: 0.7 },
         { url: `${base}/about`, changeFrequency: 'monthly', priority: 0.5 },

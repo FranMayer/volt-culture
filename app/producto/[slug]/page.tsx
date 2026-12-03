@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { cache } from "react";
 import { getById, productForClient } from "@/lib/products";
 import { adminDb } from "@/lib/firebase/admin";
-import { buildImageArray, isAvailable, productPath, slugify } from "@/lib/catalog-helpers";
+import { PRODUCTION_LINES, buildImageArray, isAvailable, productPath, slugify } from "@/lib/catalog-helpers";
 import { siteUrl } from "@/lib/seo";
 import type { Product } from "@/lib/types";
 import ProductDetail from "@/components/catalog/ProductDetail";
@@ -123,6 +123,7 @@ export default async function ProductPage({ params }: { params: Promise<Params> 
     },
   };
 
+  const productLine = PRODUCTION_LINES.find((l) => l.id === String(product.line || "").toUpperCase());
   const breadcrumbLd = {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
@@ -130,7 +131,11 @@ export default async function ProductPage({ params }: { params: Promise<Params> 
       { "@type": "ListItem", position: 1, name: "Inicio", item: `${base}/` },
       // legacy apuntaba a /pages/catalogo.html; F4 ya sirve /catalogo.
       { "@type": "ListItem", position: 2, name: "Catálogo", item: `${base}/catalogo` },
-      { "@type": "ListItem", position: 3, name: product.name || "Producto", item: url },
+      // Página de la estética del producto. Un `line` ausente se normaliza a TC
+      // (normalizeProduct), así que casi siempre hay escalón; solo se omite si
+      // `line` no es una de PRODUCTION_LINES.
+      ...(productLine ? [{ "@type": "ListItem", position: 3, name: productLine.heading, item: `${base}/catalogo/${productLine.id.toLowerCase()}` }] : []),
+      { "@type": "ListItem", position: productLine ? 4 : 3, name: product.name || "Producto", item: url },
     ],
   };
 

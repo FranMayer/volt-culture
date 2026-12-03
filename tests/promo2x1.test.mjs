@@ -138,7 +138,7 @@ check('sin descuento, los precios quedan intactos',
     const read = (rel) => readFileSync(new URL(rel, import.meta.url), 'utf8');
     check('productForClient (lib/products.ts) pasa promo2x1',
         /promo2x1:\s*product\.promo2x1/.test(read('../lib/products.ts')));
-    for (const page of ['../app/producto/[slug]/page.tsx', '../app/catalogo/page.tsx', '../app/page.tsx']) {
+    for (const page of ['../app/producto/[slug]/page.tsx', '../app/catalogo/page.tsx', '../app/catalogo/[line]/page.tsx', '../app/page.tsx']) {
         check(`${page} usa productForClient`, /productForClient\(/.test(read(page)) || /\.map\(productForClient\)/.test(read(page)));
     }
 }
