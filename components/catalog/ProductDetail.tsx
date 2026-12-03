@@ -234,6 +234,10 @@ export default function ProductDetail({ product }: { product: Product }) {
             </button>
           )}
         </div>
+
+        <a className="product-personalize-link" href="/personalizacion">
+          ¿Lo querés en otro color o prenda? Personalizalo →
+        </a>
       </div>
     </div>
   );

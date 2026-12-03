@@ -327,6 +327,10 @@ export default function QuickViewModal({
             )}
           </div>
 
+          <a className="product-personalize-link" href="/personalizacion">
+            ¿Lo querés en otro color o prenda? Personalizalo →
+          </a>
+
           <div className="product-quickview__share">
             <a className="product-quickview__permalink" href={productPath(product)}>
               Página del producto →
