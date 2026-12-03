@@ -2,11 +2,11 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { Product } from "@/lib/types";
-import { getAll, getProductImageFallback } from "@/lib/products";
-import { getProductGallery } from "@/lib/catalog-helpers";
+import { getAll, getProductImageFallback, pickFeatured } from "@/lib/products";
+import { getProductGallery, productPath } from "@/lib/catalog-helpers";
 
 const FALLBACK_IMG = getProductImageFallback();
-// legacy/index.html:1503 `data-limit="8"` on #homeFeaturedGrid.
+// legacy/index.html:1503 `data-limit="8"` on #homeFeaturedGrid (ver FEATURED_LIMIT en lib/products.ts).
 const LIMIT = 8;
 
 type Status = "loading" | "ready" | "empty" | "error";
@@ -18,27 +18,26 @@ type Status = "loading" | "ready" | "empty" | "error";
 // selection as ProductCard/CatalogView) instead of re-implementing the data
 // layer.
 //
-// Data fetch is client-side (useEffect), matching the legacy page: the grid
-// starts empty (both prev/next arrows `disabled`, matching legacy's initial
-// HTML) and fills in after mount — this is also what keeps SSR/first-client-
-// render markup identical (no hydration mismatch), since nothing here reads
-// window/Date/Math.random during render.
-export default function FeaturedCarousel() {
-  const [status, setStatus] = useState<Status>("loading");
-  const [products, setProducts] = useState<Product[]>([]);
+// Los destacados llegan del server (`initialProducts`, ISR de la home) ya
+// elegidos con este mismo criterio, así las cards y sus links a /producto/ van
+// en el HTML. Si llega [] (el build corrió sin Firestore) queda el fetch
+// de cliente de siempre: la grilla arranca vacía (flechas `disabled`) y se
+// llena tras el mount. Nada acá lee window/Date/Math.random en el render, así
+// que SSR y primer render de cliente coinciden (sin hydration mismatch).
+
+export default function FeaturedCarousel({ initialProducts = [] }: { initialProducts?: Product[] }) {
+  const [status, setStatus] = useState<Status>(initialProducts.length ? "ready" : "loading");
+  const [products, setProducts] = useState<Product[]>(initialProducts);
   const gridRef = useRef<HTMLDivElement>(null);
   const [prevDisabled, setPrevDisabled] = useState(true);
   const [nextDisabled, setNextDisabled] = useState(true);
 
   useEffect(() => {
+    if (initialProducts.length) return;
     let cancelled = false;
     (async () => {
       try {
-        const all = await getAll();
-        const flagged = all
-          .filter((p) => p.featured === true)
-          .sort((a, b) => (a.featuredOrder ?? Infinity) - (b.featuredOrder ?? Infinity));
-        const featured = (flagged.length ? flagged : all).slice(0, LIMIT);
+        const featured = pickFeatured(await getAll());
         if (cancelled) return;
         setProducts(featured);
         setStatus(featured.length ? "ready" : "empty");
@@ -99,11 +98,15 @@ export default function FeaturedCarousel() {
           Tienda →
         </a>
       </div>
-      <p className="home-featured__status" id="homeFeaturedStatus" hidden={status === "ready" || status === "loading"}>
-        {status === "error"
-          ? "No pudimos cargar productos. Probá el shop."
-          : "Pronto cargaremos el catálogo acá. Entrá al shop para ver todo."}
-      </p>
+      {/* Solo en el DOM si hay algo que decir: con productos listos no queda el
+          texto "Pronto cargaremos..." escondido en el HTML. */}
+      {(status === "empty" || status === "error") && (
+        <p className="home-featured__status" id="homeFeaturedStatus">
+          {status === "error"
+            ? "No pudimos cargar productos. Probá el shop."
+            : "Pronto cargaremos el catálogo acá. Entrá al shop para ver todo."}
+        </p>
+      )}
       <div className="hero-featured__carousel">
         <div
           className="home-featured__grid home-featured__grid--carousel"
@@ -118,7 +121,7 @@ export default function FeaturedCarousel() {
             const price = Number(p.price) || 0;
             return (
               <article className="home-featured-card" key={p.id}>
-                <a href="/catalogo" className="home-featured-card__link" aria-label={`Ver ${name} en el shop`}>
+                <a href={productPath(p)} className="home-featured-card__link" aria-label={`Ver ${name}`}>
                   <div className="home-featured-card__media">
                     <img
                       src={img}

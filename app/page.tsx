@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { pageMetadata, siteUrl } from "@/lib/seo";
 import "@/app/styles/home.css";
 import FeaturedCarousel from "@/components/home/FeaturedCarousel";
+import { getAllForServer, pickFeatured, productForClient } from "@/lib/products";
 import HeroVideo from "@/components/home/HeroVideo";
 import HomeMotion from "@/components/home/HomeMotion";
 
@@ -9,10 +10,13 @@ import HomeMotion from "@/components/home/HomeMotion";
 // agrega pageMetadata (lib/seo.ts).
 export const metadata: Metadata = pageMetadata({
   path: "/",
-  title: "VOLT | Motorsport-Inspired Streetwear · Córdoba, Argentina",
+  title: "VOLT Culture | Remeras y buzos de automovilismo · Argentina",
   description:
-    "VOLT — Motorsport-inspired streetwear from Córdoba, Argentina. Built for the fast lane.",
+    "Remeras y buzos de F1, TC y JDM con diseño propio desde Córdoba. Pagá con Mercado Pago o transferencia con 10% off. Envíos a todo el país.",
 });
+
+// ISR: los destacados van en el HTML (links a /producto/ para crawlers sin JS).
+export const revalidate = 3600;
 
 // Port of legacy/index.html body markup (lines 1385-1628, minus the
 // navbar/offcanvas/footer/whatsapp block already covered by the shared
@@ -22,7 +26,10 @@ export const metadata: Metadata = pageMetadata({
 // reveal-on-scroll) onto this same server-rendered markup from the client.
 // `.lights-out` still keeps its pure-CSS 5s fallback fade (home.css) in
 // case JS fails to load.
-export default function Home() {
+export default async function Home() {
+  // [] solo si el build corrió sin Firestore: FeaturedCarousel hace su fetch de
+  // cliente. En runtime un fallo tira y Next conserva la última página buena.
+  const featured = pickFeatured(await getAllForServer()).map(productForClient);
   // Organization + WebSite: le dice a Google qué marca es y qué cuentas
   // sociales le pertenecen (sameAs). Mismo mecanismo que los dos JSON-LD de
   // producto/[slug] — React hoistea el <script> al <head> del documento.
@@ -152,7 +159,7 @@ export default function Home() {
                 Nuestro Manifiesto →
               </a>
             </div>
-            <FeaturedCarousel />
+            <FeaturedCarousel initialProducts={featured} />
             <div className="hero__scroll" aria-hidden="true">
               <span className="hero__scroll-line" />
               <span>deslizá</span>

@@ -74,6 +74,9 @@ test("mobile 375px: grilla de 2 columnas sin desborde horizontal", async ({ page
 test("categoría vacía: 'Ver todo el catálogo' vuelve a /catalogo con productos", async ({ page }) => {
     await page.goto("/catalogo?cat=gorras");
     await expect(page.locator(".loader-overlay")).toBeHidden();
+    // En prod se sirve primero el fallback sin filtrar: esperar al filtro real
+    // (Gorras activo) antes de contar, o el skip se dispara en falso.
+    await expect(page.locator(".filter-bar__row--prenda a[aria-current]")).toContainText(/Gorras/i);
     const cta = page.getByRole("link", { name: "Ver todo el catálogo" });
     test.skip((await cta.count()) === 0, "Gorras ya tiene productos");
     await cta.click();

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import type { Product } from "@/lib/types";
 import { getAll, getProductImageFallback } from "@/lib/products";
@@ -19,8 +19,33 @@ type LightboxState = { gallery: string[]; index: number; name: string };
 // Tarea 1), the two-level category filter, the product grid, the quick-view
 // modal and the lightbox. `?product=<id>` deep-link mirrors legacy's
 // deepLinkHandled-once behavior (legacy:66-81).
-export default function CatalogView() {
+//
+// Dos capas por SEO/ISR: `useSearchParams()` hace bail-out al Suspense boundary
+// en el prerender, así que el wrapper lo usa dentro de <Suspense> y el fallback
+// es el catálogo completo sin filtrar (`query={null}`), que es lo que queda en
+// el HTML estático. El fallback es puramente presentacional: no hace fetch, ni
+// maneja el deep-link, ni dispara efectos (los corre solo la instancia real).
+type CatalogQuery = { line: string | null; cat: string | null; product: string | null };
+
+function CatalogWithQuery({ initialProducts }: { initialProducts: Product[] }) {
   const searchParams = useSearchParams();
+  const query: CatalogQuery = {
+    line: searchParams?.get("line") ?? null,
+    cat: searchParams?.get("cat") ?? null,
+    product: searchParams?.get("product") ?? null,
+  };
+  return <CatalogContent initialProducts={initialProducts} query={query} />;
+}
+
+export default function CatalogView({ initialProducts = [] }: { initialProducts?: Product[] }) {
+  return (
+    <Suspense fallback={<CatalogContent initialProducts={initialProducts} query={null} />}>
+      <CatalogWithQuery initialProducts={initialProducts} />
+    </Suspense>
+  );
+}
+
+function CatalogContent({ initialProducts, query }: { initialProducts: Product[]; query: CatalogQuery | null }) {
 
   // La URL es la fuente de verdad del filtro (no hay useState duplicado): cada
   // categoría tiene link propio `/catalogo?line=f1&cat=remeras`, compartible,
@@ -29,9 +54,12 @@ export default function CatalogView() {
   // se aplica en memoria sobre el catálogo ya cargado, sin re-fetch.
   const router = useRouter();
   const filterState: FilterState =
-    matchFilterFromQuery(searchParams?.get("line"), searchParams?.get("cat")) ?? DEFAULT_FILTER;
-  const [products, setProducts] = useState<Product[]>([]);
-  const [loading, setLoading] = useState(true);
+    (query && matchFilterFromQuery(query.line, query.cat)) ?? DEFAULT_FILTER;
+  // Con productos del server (ISR) no hay fetch ni loader; con [] (Firestore no
+  // respondió al renderizar) queda el comportamiento de siempre: fetch de cliente.
+  const hasInitial = initialProducts.length > 0;
+  const [products, setProducts] = useState<Product[]>(initialProducts);
+  const [loading, setLoading] = useState(!hasInitial);
   const [loadError, setLoadError] = useState(false);
   const [quickViewProduct, setQuickViewProduct] = useState<Product | null>(null);
   const [lightbox, setLightbox] = useState<LightboxState | null>(null);
@@ -63,7 +91,25 @@ export default function CatalogView() {
   // ponytail: filtrado en memoria — si el catálogo pasa de unos cientos de
   // productos, volver a filtrar `category` en la query de Firestore.
   useEffect(() => {
+    if (!query) return; // fallback de Suspense: sin fetch ni deep-link
     let cancelled = false;
+
+    // Deep-link `?product=` (una sola vez, con o sin fetch).
+    function handleDeepLink(list: Product[]) {
+      if (list.length > 0 && !deepLinkHandled.current) {
+        deepLinkHandled.current = true;
+        // Las páginas /producto/ enlazan con ?product= a cualquier estética,
+        // no solo a la filtrada (legacy:71-78) — `list` ya es todo el catálogo.
+        const wantedId = query?.product;
+        const target = wantedId ? list.find((p) => String(p.id) === wantedId) : null;
+        if (target) setQuickViewProduct(target);
+      }
+    }
+
+    if (hasInitial) {
+      handleDeepLink(initialProducts);
+      return;
+    }
 
     async function loadProducts() {
       setLoading(true);
@@ -74,14 +120,7 @@ export default function CatalogView() {
         setProducts(list);
         setLoadError(false);
 
-        if (list.length > 0 && !deepLinkHandled.current) {
-          deepLinkHandled.current = true;
-          // Las páginas /producto/ enlazan con ?product= a cualquier estética,
-          // no solo a la filtrada (legacy:71-78) — `list` ya es todo el catálogo.
-          const wantedId = searchParams?.get("product");
-          const target = wantedId ? list.find((p) => String(p.id) === wantedId) : null;
-          if (target) setQuickViewProduct(target);
-        }
+        handleDeepLink(list);
       } catch (err) {
         console.error("Error al cargar productos:", err);
         if (!cancelled) {
@@ -193,6 +232,7 @@ export default function CatalogView() {
                 key={product.id}
                 product={product}
                 index={index}
+                animate={!hasInitial}
                 onOpenQuickView={() => setQuickViewProduct(product)}
                 onOpenLightbox={(src) => openLightboxFor(product, src)}
               />

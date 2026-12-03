@@ -135,9 +135,12 @@ check('sin descuento, los precios quedan intactos',
 // el 2x1 mientras create-preference cobra CON el descuento (releé el doc de
 // Firestore). Guard barato contra esa regresión, sin montar el componente.
 {
-    const src = readFileSync(new URL('../app/producto/[slug]/page.tsx', import.meta.url), 'utf8');
-    check('page.tsx pasa promo2x1 al productForClient que consume ProductDetail',
-        /promo2x1:\s*product\.promo2x1/.test(src));
+    const read = (rel) => readFileSync(new URL(rel, import.meta.url), 'utf8');
+    check('productForClient (lib/products.ts) pasa promo2x1',
+        /promo2x1:\s*product\.promo2x1/.test(read('../lib/products.ts')));
+    for (const page of ['../app/producto/[slug]/page.tsx', '../app/catalogo/page.tsx', '../app/page.tsx']) {
+        check(`${page} usa productForClient`, /productForClient\(/.test(read(page)) || /\.map\(productForClient\)/.test(read(page)));
+    }
 }
 
 if (failed) {

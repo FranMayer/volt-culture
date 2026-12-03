@@ -1,7 +1,7 @@
 "use client";
 
 import type { Product } from "@/lib/types";
-import { getProductGallery, getProductTypeLabel, isAvailable, isHoodieProduct } from "@/lib/catalog-helpers";
+import { getProductGallery, getProductTypeLabel, isAvailable, isHoodieProduct, productPath } from "@/lib/catalog-helpers";
 import { getProductImageFallback } from "@/lib/products";
 
 const FALLBACK_IMG = getProductImageFallback();
@@ -14,11 +14,14 @@ export default function ProductCard({
   index,
   onOpenQuickView,
   onOpenLightbox,
+  animate = true,
 }: {
   product: Product;
   index: number;
   onOpenQuickView: () => void;
   onOpenLightbox: (src: string) => void;
+  /** false con productos del server: las cards van visibles en el HTML (sin JS no existe el keyframe). */
+  animate?: boolean;
 }) {
   const gallery = getProductGallery(product, FALLBACK_IMG);
   const initialImage = gallery[0] || product.image || FALLBACK_IMG;
@@ -30,7 +33,7 @@ export default function ProductCard({
   // (legacy:255-264).
   function handleCardClick(e: React.MouseEvent<HTMLDivElement>) {
     const target = e.target as HTMLElement;
-    if (target.closest(".product-image") || target.closest("button") || target.closest("input")) {
+    if (target.closest(".product-image") || target.closest("button") || target.closest("input") || target.closest("a")) {
       return;
     }
     onOpenQuickView();
@@ -42,7 +45,7 @@ export default function ProductCard({
       data-category={product.category}
       data-id={product.id}
       data-price={product.price}
-      style={{ animation: `fadeInUp 0.4s ease forwards ${index * 0.05}s`, opacity: 0 }}
+      style={animate ? { animation: `fadeInUp 0.4s ease forwards ${index * 0.05}s`, opacity: 0 } : undefined}
       onClick={handleCardClick}
     >
       <div className="product-image-wrap">
@@ -81,7 +84,23 @@ export default function ProductCard({
         />
       </div>
       <div className="product-compact">
-        <h3 className="product-title">{product.name}</h3>
+        <h3 className="product-title">
+          {/* Link real a la página de producto (crawlers y abrir en pestaña nueva).
+              Click simple abre el quick-view como siempre; con modificador, navegación
+              nativa. Hereda estilo del h3 — volt-ds.css pinta los <a> con !important,
+              de ahí el reset inline. */}
+          <a
+            href={productPath(product)}
+            style={{ color: "inherit", textDecoration: "none", font: "inherit", letterSpacing: "inherit" }}
+            onClick={(e) => {
+              if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+              e.preventDefault();
+              onOpenQuickView();
+            }}
+          >
+            {product.name}
+          </a>
+        </h3>
         <p className="product-description">{product.description || ""}</p>
         <div className="product-price-row">
           <p className="product-price">${formattedPrice}</p>

@@ -1,5 +1,5 @@
 import type { MetadataRoute } from 'next';
-import { getAll } from '@/lib/products';
+import { getAllForServer } from '@/lib/products';
 import { productPath } from '@/lib/catalog-helpers';
 import { siteUrl } from '@/lib/seo';
 
@@ -7,6 +7,9 @@ import { siteUrl } from '@/lib/seo';
 // como rutas del App Router (F8) y se listan acá. mis-pedidos/success/pending/
 // failure/admin se omiten a propósito: son privadas o transitorias, no páginas
 // para indexar.
+// ISR: se regenera cada hora y on-demand desde /api/revalidate.
+export const revalidate = 3600;
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     const base = siteUrl();
 
@@ -19,18 +22,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         { url: `${base}/envios`, changeFrequency: 'monthly', priority: 0.5 },
     ];
 
-    // Degradar sin romper: build/request sin FIREBASE_* (mismo criterio que
-    // generateStaticParams de app/producto/[slug]/page.tsx) devuelve solo las
-    // páginas estáticas en vez de tirar el sitemap entero.
-    try {
-        const products = await getAll();
-        const productEntries: MetadataRoute.Sitemap = products.map((product) => ({
-            url: `${base}${productPath(product)}`,
-            changeFrequency: 'weekly',
-            priority: 0.8,
-        }));
-        return [...staticEntries, ...productEntries];
-    } catch {
-        return staticEntries;
-    }
+    // getAllForServer() nunca devuelve SAMPLE_PRODUCTS: en build con Firestore
+    // caído el sitemap queda con solo las páginas estáticas; en runtime tira y
+    // Next conserva el último sitemap bueno.
+    const products = await getAllForServer();
+    const productEntries: MetadataRoute.Sitemap = products.map((product) => ({
+        url: `${base}${productPath(product)}`,
+        changeFrequency: 'weekly',
+        priority: 0.8,
+    }));
+    return [...staticEntries, ...productEntries];
 }

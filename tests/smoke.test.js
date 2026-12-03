@@ -81,6 +81,20 @@ const tests = [
     },
   },
   {
+    name: 'HOME HTML: links a /producto/ (SEO sin JS)',
+    run: async () => {
+      const html = await (await fetch(`${BASE}/`)).text();
+      return html.includes('href="/producto/');
+    },
+  },
+  {
+    name: 'CATÁLOGO HTML: H1 y links a /producto/ (SEO sin JS)',
+    run: async () => {
+      const html = await (await fetch(`${BASE}/catalogo`)).text();
+      return html.includes('<h1') && html.includes('href="/producto/');
+    },
+  },
+  {
     name: 'NOVEDADES',
     run: async () => {
       const res = await fetch(`${BASE}/pages/novedades.html`);

@@ -17,7 +17,7 @@
  *   POST /api/revalidate
  *   Authorization: Bearer <idToken con claim admin>
  *   Body (JSON, opcional): { "slug"?: string }
- *     - siempre revalida "/" y "/catalogo"
+ *     - siempre revalida "/", "/catalogo" y "/sitemap.xml"
  *     - si viene `slug`, además revalida "/producto/<slug>"
  */
 import { revalidatePath } from 'next/cache';
@@ -45,7 +45,8 @@ export async function POST(req: Request) {
 
     revalidatePath('/');
     revalidatePath('/catalogo');
+    revalidatePath('/sitemap.xml');
     if (slug) revalidatePath(`/producto/${slug}`);
 
-    return Response.json({ revalidated: true, paths: ['/', '/catalogo', ...(slug ? [`/producto/${slug}`] : [])] });
+    return Response.json({ revalidated: true, paths: ['/', '/catalogo', '/sitemap.xml', ...(slug ? [`/producto/${slug}`] : [])] });
 }
