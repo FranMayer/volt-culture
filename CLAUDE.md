@@ -107,4 +107,5 @@ El agente principal (Fable 5) actúa como **orquestador** y minimiza sus propios
 - `npx next build` — build de verificación (obligatorio verde para cerrar cualquier tarea)
 - `npm run test:smoke` — smoke HTTP (`BASE_URL=<preview>` para QA de fase)
 - `npm run test:e2e` — E2E Playwright (producto/carrito/checkout). Levanta el dev server solo; `E2E_BASE_URL=<url>` lo apunta a prod/preview sin levantarlo. **Se corren a mano antes de commitear features — no hay CI para ellos, a propósito.** Son solo lectura: no escriben en Firestore ni crean preferencia de MP.
-- `node tests/<archivo>` — unit tests individuales (disponibilidad, cupones)
+- `npm run test:unit` — todos los unit tests (`node --test` con `--experimental-strip-types`, porque algunos importan `.ts`). Excluye `firestore-rules` (necesita emulador) y `smoke` (HTTP)
+- `node --experimental-strip-types tests/<archivo>` — un unit test individual

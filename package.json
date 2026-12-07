@@ -6,6 +6,7 @@
     "dev:api": "vercel dev",
     "test:smoke": "node tests/smoke.test.js",
     "test:smoke:prod": "node tests/smoke.test.js",
+    "test:unit": "node --test --experimental-strip-types \"tests/!(firestore-rules|smoke).test.*\"",
     "test:e2e": "playwright test"
   },
   "dependencies": {
