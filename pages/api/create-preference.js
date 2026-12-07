@@ -44,7 +44,8 @@ function resolveShippingOption(shippingOption) {
             cost: SHIPPING_CONFIG.andreani.cost,
             note: SHIPPING_CONFIG.andreani.note
         },
-        shippingCost: SHIPPING_CONFIG.andreani.cost
+        // Andreani: el costo real se coordina por WhatsApp y no va como ítem a MP; no sumarlo al total (evita amountMismatch).
+        shippingCost: 0
     };
 }
 
@@ -309,21 +310,11 @@ export default async function handler(req, res) {
                 updatedAt: FieldValue.serverTimestamp()
             });
         } catch (firestoreError) {
-            return res.status(500).json({
-                error: 'No se pudo crear la orden en Firestore',
-                details: firestoreError.message
-            });
+            console.error('[create-preference] No se pudo crear la orden en Firestore:', firestoreError.message);
+            return res.status(500).json({ error: 'No se pudo crear la orden en Firestore' });
         }
 
-        // ponytail: best-effort. Bajo alta concurrencia dos órdenes podrían pasar el
-        // límite por 1; para un cupón de descuento es tolerable. Estricto = transacción.
-        if (discountSource === 'coupon' && couponCode) {
-            try {
-                await db.collection('coupons').doc(couponCode).update({ usedCount: FieldValue.increment(1) });
-            } catch (e) {
-                console.warn('[create-preference] No se pudo incrementar usedCount del cupón:', e.message);
-            }
-        }
+        // usedCount del cupón se incrementa al cobrar (webhook / notify-status), no acá.
 
         const mpItems = discountedItems.map((item, index) => ({
             id: `${item.id}-${index}`,
@@ -389,10 +380,8 @@ export default async function handler(req, res) {
                 updatedAt: FieldValue.serverTimestamp(),
                 mpError: mpError.message
             });
-            return res.status(500).json({
-                error: 'Error al crear preferencia en Mercado Pago',
-                details: mpError.message
-            });
+            console.error('[create-preference] Error al crear preferencia en MP:', mpError.message);
+            return res.status(500).json({ error: 'Error al crear preferencia en Mercado Pago' });
         }
     } catch (error) {
         if (error.message?.includes('Invalid PEM formatted message')) {
@@ -407,6 +396,7 @@ export default async function handler(req, res) {
                 details: 'Verificá en Vercel que FIREBASE_PROJECT_ID y FIREBASE_CLIENT_EMAIL coincidan con la misma service account que FIREBASE_PRIVATE_KEY.'
             });
         }
-        return res.status(500).json({ error: 'Error interno', details: error.message });
+        console.error('[create-preference] Error interno:', error.message);
+        return res.status(500).json({ error: 'Error interno' });
     }
 }

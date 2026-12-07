@@ -37,10 +37,11 @@ export default async function handler(req, res) {
     }
 
     const { email, name: rawName } = req.body || {};
-    const name = rawName ? normalizeName(rawName) : '';
+    // Sin email verificado (signup email/password) el name es input de un tercero: se ignora.
+    const name = decoded.email_verified === true && rawName ? normalizeName(rawName) : '';
 
-    if (!email || !name) {
-        return res.status(400).json({ error: 'Faltan los campos email y/o name' });
+    if (!email) {
+        return res.status(400).json({ error: 'Falta el campo email' });
     }
 
     const bodyEmail = String(email).trim().toLowerCase();
@@ -71,7 +72,7 @@ export default async function handler(req, res) {
         await sendMail(resend, {
             from:    MAIL_FROM,
             to:      tokenEmail,
-            subject: `¡Bienvenido/a a VOLT, ${name}!`,
+            subject: name ? `¡Bienvenido/a a VOLT, ${name}!` : '¡Bienvenido/a a VOLT!',
             html: `
 <!DOCTYPE html>
 <html lang="es">
@@ -101,7 +102,7 @@ export default async function handler(req, res) {
             <td style="padding:32px 0 24px;">
               <p style="margin:0 0 20px;font-size:22px;font-weight:700;
                          color:#f2f2f2;line-height:1.3;">
-                Bienvenido/a, <span style="color:#c1121f;">${escapeHtml(name)}</span>.
+                Bienvenido/a${name ? `, <span style="color:#c1121f;">${escapeHtml(name)}</span>` : ''}.
               </p>
               <p style="margin:0 0 16px;font-size:15px;color:rgba(242,242,242,0.75);line-height:1.6;">
                 Tu cuenta en VOLT está lista. Somos una marca de streetwear inspirada en la

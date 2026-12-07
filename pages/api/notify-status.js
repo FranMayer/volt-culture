@@ -2,6 +2,7 @@ import { FieldValue } from 'firebase-admin/firestore';
 import { Resend } from 'resend';
 import { adminDb } from '@/lib/firebase/admin';
 import { formatShippingBlockClientHtml } from '@/lib/server/shipping-email';
+import { normalizeCouponCode } from '@/lib/server/coupons';
 import { verifyAdmin } from '@/lib/server/verify-admin';
 import { sendMail, escapeHtml, MAIL_FROM } from '@/lib/server/mail';
 
@@ -66,6 +67,9 @@ async function applyAdminPaidTransition(db, orderRef) {
             return;
         }
 
+        const couponRef = o.coupon ? db.collection('coupons').doc(normalizeCouponCode(o.coupon)) : null;
+        const couponSnap = couponRef ? await tx.get(couponRef) : null;
+        if (couponSnap?.exists) tx.update(couponRef, { usedCount: FieldValue.increment(1) });
         tx.set(
             orderRef,
             {
@@ -246,6 +250,6 @@ export default async function handler(req, res) {
         return res.status(200).json({ ok: true, emailSent: true });
     } catch (err) {
         console.error('[notify-status] Error:', err.message);
-        return res.status(500).json({ error: err.message });
+        return res.status(500).json({ error: 'Error al actualizar la orden' });
     }
 }

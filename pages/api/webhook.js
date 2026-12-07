@@ -1,13 +1,14 @@
 import { MercadoPagoConfig, Payment } from 'mercadopago';
 import { FieldValue } from 'firebase-admin/firestore';
 import { Resend } from 'resend';
-import { createHmac } from 'crypto';
+import { createHmac, timingSafeEqual } from 'crypto';
 import { adminDb } from '@/lib/firebase/admin';
 import {
     formatShippingBlockAdminHtml,
     formatShippingBlockClientHtml,
     formatShippingWhatsAppBlock
 } from '@/lib/server/shipping-email';
+import { normalizeCouponCode } from '@/lib/server/coupons';
 import { sendAdminWhatsApp } from '@/lib/server/whatsapp';
 import { sendMail, ADMIN_SALE_EMAIL, MAIL_FROM } from '@/lib/server/mail';
 
@@ -62,7 +63,9 @@ function verifyMpSignature(xSignature, xRequestId, dataId) {
     const template = `id:${dataId};request-id:${reqId};ts:${ts};`;
     const computed = createHmac('sha256', secret).update(template).digest('hex');
 
-    return computed === v1;
+    const a = Buffer.from(computed);
+    const b = Buffer.from(v1);
+    return a.length === b.length && timingSafeEqual(a, b);
 }
 
 function mapStatus(mpStatus) {
@@ -193,7 +196,12 @@ async function applyPaidTransition(db, orderRef, paymentInfo) {
             return;
         }
 
+        // Primera transición a paid: cuenta el uso del cupón (reads antes de writes).
+        const couponRef = o.coupon ? db.collection('coupons').doc(normalizeCouponCode(o.coupon)) : null;
+        const couponSnap = couponRef ? await tx.get(couponRef) : null;
+
         if (o.status === 'paid' && !o.inventoryAdjusted) {
+            if (couponSnap?.exists) tx.update(couponRef, { usedCount: FieldValue.increment(1) });
             tx.set(
                 orderRef,
                 {
@@ -207,6 +215,7 @@ async function applyPaidTransition(db, orderRef, paymentInfo) {
             return;
         }
 
+        if (couponSnap?.exists) tx.update(couponRef, { usedCount: FieldValue.increment(1) });
         tx.set(
             orderRef,
             {
@@ -251,6 +260,26 @@ export default async function handler(req, res) {
 
                 if (nextStatus === 'paid') {
                     const prePaidSnap = await orderRef.get();
+                    if (prePaidSnap.exists) {
+                        const expected = Number(prePaidSnap.data().total);
+                        const paid = Number(paymentInfo.transaction_amount);
+                        if (!Number.isFinite(paid) || !Number.isFinite(expected) || Math.abs(paid - expected) > 1) {
+                            console.error(
+                                `[Webhook] Monto no coincide en orden ${orderId}: MP cobró ${paymentInfo.transaction_amount}, la orden vale ${prePaidSnap.data().total}. NO se marca paid.`
+                            );
+                            await orderRef.set(
+                                {
+                                    amountMismatch: true,
+                                    paymentId: String(paymentInfo.id),
+                                    mpStatus: paymentInfo.status,
+                                    mpAmount: paymentInfo.transaction_amount ?? null,
+                                    updatedAt: FieldValue.serverTimestamp()
+                                },
+                                { merge: true }
+                            );
+                            return res.status(200).json({ received: true });
+                        }
+                    }
                     const skipConfirmationEmails =
                         prePaidSnap.exists && prePaidSnap.data().inventoryAdjusted === true;
 

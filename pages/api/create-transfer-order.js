@@ -330,21 +330,11 @@ export default async function handler(req, res) {
                 updatedAt: FieldValue.serverTimestamp()
             });
         } catch (firestoreError) {
-            return res.status(500).json({
-                error: 'No se pudo crear la orden en Firestore',
-                details: firestoreError.message
-            });
+            console.error('[create-transfer-order] No se pudo crear la orden en Firestore:', firestoreError.message);
+            return res.status(500).json({ error: 'No se pudo crear la orden en Firestore' });
         }
 
-        // ponytail: best-effort. Bajo alta concurrencia dos órdenes podrían pasar el
-        // límite por 1; para un cupón de descuento es tolerable. Estricto = transacción.
-        if (discountSource === 'coupon' && couponCode) {
-            try {
-                await db.collection('coupons').doc(couponCode).update({ usedCount: FieldValue.increment(1) });
-            } catch (e) {
-                console.warn('[create-transfer-order] No se pudo incrementar usedCount del cupón:', e.message);
-            }
-        }
+        // usedCount del cupón se incrementa al cobrar (webhook / notify-status), no acá.
 
         // Mails con await (en Vercel una promesa suelta se congela al responder). Nunca lanzan.
         await sendTransferEmails({
@@ -383,6 +373,7 @@ export default async function handler(req, res) {
                 details: 'Verificá en Vercel que FIREBASE_PROJECT_ID y FIREBASE_CLIENT_EMAIL coincidan con la misma service account que FIREBASE_PRIVATE_KEY.'
             });
         }
-        return res.status(500).json({ error: 'Error interno', details: error.message });
+        console.error('[create-transfer-order] Error interno:', error.message);
+        return res.status(500).json({ error: 'Error interno' });
     }
 }
