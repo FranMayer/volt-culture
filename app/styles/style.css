@@ -1299,6 +1299,15 @@ body.lightbox-open {
     transition: color 0.2s ease, border-color 0.2s ease;
 }
 
+/* Línea de confianza bajo el botón de compra (ficha y vistazo rápido). */
+.product-trust {
+    font-family: var(--font-ds-mono, 'DM Mono'), monospace;
+    font-size: 11px;
+    letter-spacing: 0.04em;
+    color: #888888;
+    margin: 10px 0 0;
+}
+
 /* Link fijo a /personalizacion: área táctil de ~40px y aire sobre el botón de compra. */
 .product-personalize-link {
     display: inline-block;

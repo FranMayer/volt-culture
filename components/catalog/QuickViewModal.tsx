@@ -329,6 +329,7 @@ export default function QuickViewModal({
             )}
           </div>
 
+          <p className="product-trust">Envíos a todo el país · Mercado Pago o transferencia −10%</p>
           <a className="product-personalize-link" href="/personalizacion">
             ¿Lo querés en otro color o prenda? Personalizalo →
           </a>
