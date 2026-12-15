@@ -4,10 +4,14 @@ import { useEffect, useRef, useState } from "react";
 import type { Product } from "@/lib/types";
 import { getAll, getProductImageFallback, pickFeatured } from "@/lib/products";
 import { getProductGallery, productPath } from "@/lib/catalog-helpers";
+import { prefersReducedMotion } from "@/lib/motion/prefersReducedMotion";
 
 const FALLBACK_IMG = getProductImageFallback();
 // legacy/index.html:1503 `data-limit="8"` on #homeFeaturedGrid (ver FEATURED_LIMIT en lib/products.ts).
 const LIMIT = 8;
+// El stop del usuario dura hasta recargar, aunque navegue con <Link> y vuelva a la home.
+// A nivel de módulo y fuera del cleanup (StrictMode desmonta/remonta el efecto).
+let autoplayStopped = false;
 
 type Status = "loading" | "ready" | "empty" | "error";
 
@@ -84,6 +88,68 @@ export default function FeaturedCarousel({ initialProducts = [] }: { initialProd
   function behavior(): ScrollBehavior {
     return window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
   }
+
+  // Autoplay: cada 4 s avanza una card (vuelve al inicio al llegar al final).
+  // Las condiciones de pausa se chequean dentro del tick, sin estado de React.
+  // Si el usuario toca una flecha, desliza con el dedo o scrollea en horizontal
+  // con rueda/trackpad, se detiene hasta recargar.
+  useEffect(() => {
+    const grid = gridRef.current;
+    const box = grid?.parentElement;
+    if (!grid || !box || autoplayStopped || prefersReducedMotion()) return;
+    const canHover = window.matchMedia("(hover: hover)").matches;
+    let touching = false;
+    let startX = 0;
+    let startY = 0;
+    const timer = window.setInterval(() => {
+      if (document.hidden || touching) return;
+      if (grid.scrollWidth <= grid.clientWidth + 1) return;
+      const r = grid.getBoundingClientRect();
+      if (r.bottom <= 0 || r.top >= window.innerHeight) return;
+      if (box.matches(":focus-within") || (canHover && box.matches(":hover"))) return;
+      if (grid.scrollLeft + grid.clientWidth >= grid.scrollWidth - 1) grid.scrollTo({ left: 0, behavior: behavior() });
+      else grid.scrollBy({ left: step(), behavior: behavior() });
+    }, 4000);
+    const stop = () => window.clearInterval(timer);
+    const userStop = () => {
+      autoplayStopped = true;
+      stop();
+    };
+    const onClick = (e: Event) => {
+      if ((e.target as Element).closest(".hero-featured__arrow")) userStop();
+    };
+    // El gesto se decide por desplazamiento (no por scrollLeft): un scroll vertical
+    // durante una animación del autoplay también cambia scrollLeft.
+    const onTouchStart = (e: TouchEvent) => {
+      if (touching) return; // multitouch: solo cuenta el primer dedo
+      touching = true;
+      startX = e.changedTouches[0].clientX;
+      startY = e.changedTouches[0].clientY;
+    };
+    const onTouchEnd = (e: TouchEvent) => {
+      const t = e.changedTouches[0];
+      const dx = Math.abs(t.clientX - startX);
+      const dy = Math.abs(t.clientY - startY);
+      if (dx > dy && dx > 10) userStop();
+      touching = Array.from(e.touches).some((x) => grid.contains(x.target as Node));
+    };
+    const onWheel = (e: WheelEvent) => {
+      if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) userStop();
+    };
+    box.addEventListener("click", onClick);
+    grid.addEventListener("touchstart", onTouchStart, { passive: true });
+    grid.addEventListener("touchend", onTouchEnd, { passive: true });
+    grid.addEventListener("touchcancel", onTouchEnd, { passive: true });
+    grid.addEventListener("wheel", onWheel, { passive: true });
+    return () => {
+      stop();
+      box.removeEventListener("click", onClick);
+      grid.removeEventListener("touchstart", onTouchStart);
+      grid.removeEventListener("touchend", onTouchEnd);
+      grid.removeEventListener("touchcancel", onTouchEnd);
+      grid.removeEventListener("wheel", onWheel);
+    };
+  }, []);
 
   return (
     <aside className="hero-featured" aria-labelledby="home-featured-heading">

@@ -9,6 +9,7 @@ import AuthModal from "@/components/auth/AuthModal";
 import AdminAccessEasterEgg from "@/components/auth/AdminAccessEasterEgg";
 import CheckoutModal from "@/components/checkout/CheckoutModal";
 import TransferSuccessModal from "@/components/checkout/TransferSuccessModal";
+import TabTitle from "./TabTitle";
 
 /**
  * Envuelve el chrome público del sitio (navbar/footer/whatsapp/cart+auth+
@@ -39,6 +40,7 @@ export default function SiteChrome({ children }: { children: React.ReactNode }) 
             <AdminAccessEasterEgg />
             <CheckoutModal />
             <TransferSuccessModal />
+            <TabTitle />
         </>
     );
 }
