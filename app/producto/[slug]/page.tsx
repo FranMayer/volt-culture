@@ -1,9 +1,9 @@
 import { notFound, permanentRedirect } from "next/navigation";
 import type { Metadata } from "next";
 import { cache } from "react";
-import { getById, productForClient } from "@/lib/products";
+import { getAllForServer, getById, getProductImageFallback, productForClient } from "@/lib/products";
 import { adminDb } from "@/lib/firebase/admin";
-import { PRODUCTION_LINES, buildImageArray, isAvailable, productPath, slugify } from "@/lib/catalog-helpers";
+import { PRODUCTION_LINES, buildImageArray, getProductGallery, isAvailable, productPath, slugify } from "@/lib/catalog-helpers";
 import { siteUrl } from "@/lib/seo";
 import type { Product } from "@/lib/types";
 import ProductDetail from "@/components/catalog/ProductDetail";
@@ -18,6 +18,9 @@ export const revalidate = 3600;
 export const dynamicParams = true;
 
 type Params = { slug: string };
+
+const RELATED_LIMIT = 4;
+const RELATED_FALLBACK = getProductImageFallback();
 
 // Los ids de Firestore (autogenerados) no contienen "-": el id de producto es
 // todo lo que sigue al ÚLTIMO guion del slug `${slugify(name)}-${id}`.
@@ -141,6 +144,18 @@ export default async function ProductPage({ params }: { params: Promise<Params> 
 
   const shortDesc = desc.slice(0, 160);
 
+  // "Más de esta estética": que la ficha no sea un callejón sin salida. Solo
+  // disponibles; si la lectura falla, la sección no aparece y la ficha sigue.
+  const related = productLine
+    ? await getAllForServer()
+        .then((all) =>
+          all
+            .filter((p) => p.id !== product.id && String(p.line || "").toUpperCase() === productLine.id && isAvailable(p))
+            .slice(0, RELATED_LIMIT)
+        )
+        .catch(() => [] as Product[])
+    : [];
+
   return (
     <main id="main-content">
       {/* og:* a mano — ver el comentario en generateMetadata. Mismos 5 tags
@@ -161,6 +176,41 @@ export default async function ProductPage({ params }: { params: Promise<Params> 
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbLd).replace(/</g, "\\u003c") }}
       />
       <ProductDetail product={productForClient(product)} />
+      {productLine && related.length > 0 && (
+        <section className="pp-related" aria-labelledby="pp-related-heading">
+          <div className="pp-related__head">
+            <h2 className="pp-related__title" id="pp-related-heading">
+              Más {productLine.label}
+            </h2>
+            <a className="pp-related__link" href={`/catalogo/${productLine.id.toLowerCase()}`}>
+              Ver todo →
+            </a>
+          </div>
+          <div className="home-featured__grid">
+            {related.map((p) => (
+              <article className="home-featured-card" key={p.id}>
+                <a href={productPath(p)} className="home-featured-card__link">
+                  <div className="home-featured-card__media">
+                    <img
+                      src={getProductGallery(p, RELATED_FALLBACK)[0] || p.image || RELATED_FALLBACK}
+                      alt={p.name || "Producto"}
+                      className="home-featured-card__img"
+                      width={480}
+                      height={600}
+                      loading="lazy"
+                      decoding="async"
+                    />
+                  </div>
+                  <div className="home-featured-card__body">
+                    <h3 className="home-featured-card__title">{p.name}</h3>
+                    <p className="home-featured-card__price">${(Number(p.price) || 0).toLocaleString("es-AR")}</p>
+                  </div>
+                </a>
+              </article>
+            ))}
+          </div>
+        </section>
+      )}
     </main>
   );
 }

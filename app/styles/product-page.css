@@ -99,3 +99,47 @@
 .pp-info .product-quickview__share-btn {
     align-self: flex-start;
 }
+
+/* "Más de esta estética" — reusa las cards de destacados (style.css). Mismo
+   hack de z-index que .pp-wrap: sin él queda bajo la grilla de body::before. */
+.pp-related {
+    position: relative;
+    z-index: 1;
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 1rem 1.5rem 3rem;
+}
+
+.pp-related__head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 1rem;
+}
+
+.pp-related__title {
+    font-family: var(--font-ds-display, 'Teko'), sans-serif;
+    font-size: 1.8rem;
+    line-height: 1;
+    text-transform: uppercase;
+    margin: 0;
+    color: #fff;
+}
+
+.pp-related__link {
+    font-family: var(--font-ds-mono, 'DM Mono'), monospace;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    color: #888;
+}
+
+.pp-related .home-featured__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+@media (min-width: 768px) {
+    .pp-related .home-featured__grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+}
