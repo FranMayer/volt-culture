@@ -71,6 +71,62 @@ test.describe("autoplay de destacados", () => {
         expect(await scrollLeft(page)).toBe(after);
     });
 
+    test("el avance es gradual, termina alineado a una card y restaura el snap", async ({ page }) => {
+        await gotoHome(page);
+        // muestrea scrollLeft por frame desde que arranca el avance hasta que se estabiliza
+        const r = await page.locator(GRID).evaluate(
+            (g) =>
+                new Promise<{ seen: number[]; end: number; step: number; snap: string }>((resolve, reject) => {
+                    const step = (g.children[1] as HTMLElement).offsetLeft - (g.children[0] as HTMLElement).offsetLeft;
+                    const seen: number[] = [];
+                    const t0 = performance.now();
+                    let still = 0;
+                    const tick = () => {
+                        const v = g.scrollLeft;
+                        if (seen.length || v > 0) {
+                            if (seen[seen.length - 1] === v) still++;
+                            else still = 0;
+                            seen.push(v);
+                        }
+                        if (seen.length && still > 30) return resolve({ seen, end: v, step, snap: (g as HTMLElement).style.scrollSnapType });
+                        if (performance.now() - t0 > 9000) return reject(new Error("el autoplay no avanzó"));
+                        requestAnimationFrame(tick);
+                    };
+                    requestAnimationFrame(tick);
+                }),
+        );
+        const mid = new Set(r.seen.filter((v) => v > 0 && v < r.end - 1));
+        expect(mid.size, `posiciones intermedias: ${[...mid]}`).toBeGreaterThan(5);
+        expect(Math.abs(r.end - r.step)).toBeLessThan(2);
+        expect(r.snap).toBe("");
+    });
+
+    test("un click en flecha en plena animación la cancela y queda alineado", async ({ page }) => {
+        await gotoHome(page);
+        const r = await page.locator(GRID).evaluate(
+            (g) =>
+                new Promise<{ snap: string; step: number }>((resolve, reject) => {
+                    const step = (g.children[1] as HTMLElement).offsetLeft - (g.children[0] as HTMLElement).offsetLeft;
+                    const t0 = performance.now();
+                    const tick = () => {
+                        if (g.scrollLeft > 20) {
+                            (document.querySelector("#homeFeaturedNext") as HTMLElement).click();
+                            return resolve({ snap: (g as HTMLElement).style.scrollSnapType, step });
+                        }
+                        if (performance.now() - t0 > 9000) return reject(new Error("el autoplay no avanzó"));
+                        requestAnimationFrame(tick);
+                    };
+                    requestAnimationFrame(tick);
+                }),
+        );
+        expect(r.snap).toBe(""); // el click restauró el snap antes de que corra la flecha
+        await page.waitForTimeout(1500);
+        const end = await scrollLeft(page);
+        const rem = end % r.step;
+        expect(Math.min(rem, r.step - rem), `scrollLeft=${end} step=${r.step}`).toBeLessThan(2);
+        expect(await page.locator(GRID).evaluate((g) => (g as HTMLElement).style.scrollSnapType)).toBe("");
+    });
+
     test("un gesto táctil horizontal detiene el autoplay", async ({ page }) => {
         await gotoHome(page);
         await swipe(page, -60, 5);

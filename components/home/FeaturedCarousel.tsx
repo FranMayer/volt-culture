@@ -12,6 +12,8 @@ const LIMIT = 8;
 // El stop del usuario dura hasta recargar, aunque navegue con <Link> y vuelva a la home.
 // A nivel de módulo y fuera del cleanup (StrictMode desmonta/remonta el efecto).
 let autoplayStopped = false;
+// Duración del avance automático (las flechas siguen con scroll smooth nativo).
+const AUTOPLAY_SLIDE_MS = 1000;
 
 type Status = "loading" | "ready" | "empty" | "error";
 
@@ -101,26 +103,49 @@ export default function FeaturedCarousel({ initialProducts = [] }: { initialProd
     let touching = false;
     let startX = 0;
     let startY = 0;
+    let raf = 0;
+    // El snap mandatory pelea con escribir scrollLeft frame a frame: se apaga
+    // mientras dura la animación y se restaura al terminar o cancelar.
+    const cancelAnim = () => {
+      window.cancelAnimationFrame(raf);
+      grid.style.scrollSnapType = "";
+    };
+    const slideTo = (to: number) => {
+      const from = grid.scrollLeft;
+      const t0 = performance.now();
+      grid.style.scrollSnapType = "none";
+      const frame = (now: number) => {
+        const p = Math.min((now - t0) / AUTOPLAY_SLIDE_MS, 1);
+        grid.scrollLeft = from + (to - from) * (p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2);
+        if (p < 1) raf = window.requestAnimationFrame(frame);
+        else grid.style.scrollSnapType = "";
+      };
+      raf = window.requestAnimationFrame(frame);
+    };
     const timer = window.setInterval(() => {
       if (document.hidden || touching) return;
       if (grid.scrollWidth <= grid.clientWidth + 1) return;
       const r = grid.getBoundingClientRect();
       if (r.bottom <= 0 || r.top >= window.innerHeight) return;
       if (box.matches(":focus-within") || (canHover && box.matches(":hover"))) return;
-      if (grid.scrollLeft + grid.clientWidth >= grid.scrollWidth - 1) grid.scrollTo({ left: 0, behavior: behavior() });
-      else grid.scrollBy({ left: step(), behavior: behavior() });
+      if (grid.scrollLeft + grid.clientWidth >= grid.scrollWidth - 1) slideTo(0);
+      else slideTo(Math.min(grid.scrollLeft + step(), grid.scrollWidth - grid.clientWidth));
     }, 4000);
     const stop = () => window.clearInterval(timer);
     const userStop = () => {
       autoplayStopped = true;
       stop();
+      cancelAnim();
     };
+    // En captura: tiene que correr antes que el onClick de React de la flecha,
+    // así el scrollBy de la flecha no arranca con el snap apagado.
     const onClick = (e: Event) => {
       if ((e.target as Element).closest(".hero-featured__arrow")) userStop();
     };
     // El gesto se decide por desplazamiento (no por scrollLeft): un scroll vertical
     // durante una animación del autoplay también cambia scrollLeft.
     const onTouchStart = (e: TouchEvent) => {
+      cancelAnim();
       if (touching) return; // multitouch: solo cuenta el primer dedo
       touching = true;
       startX = e.changedTouches[0].clientX;
@@ -134,16 +159,20 @@ export default function FeaturedCarousel({ initialProducts = [] }: { initialProd
       touching = Array.from(e.touches).some((x) => grid.contains(x.target as Node));
     };
     const onWheel = (e: WheelEvent) => {
+      cancelAnim();
       if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) userStop();
     };
-    box.addEventListener("click", onClick);
+    box.addEventListener("click", onClick, true);
+    box.addEventListener("pointerdown", cancelAnim, { passive: true });
     grid.addEventListener("touchstart", onTouchStart, { passive: true });
     grid.addEventListener("touchend", onTouchEnd, { passive: true });
     grid.addEventListener("touchcancel", onTouchEnd, { passive: true });
     grid.addEventListener("wheel", onWheel, { passive: true });
     return () => {
       stop();
-      box.removeEventListener("click", onClick);
+      cancelAnim();
+      box.removeEventListener("click", onClick, true);
+      box.removeEventListener("pointerdown", cancelAnim);
       grid.removeEventListener("touchstart", onTouchStart);
       grid.removeEventListener("touchend", onTouchEnd);
       grid.removeEventListener("touchcancel", onTouchEnd);
