@@ -118,7 +118,6 @@ export default function FeaturedCarousel({ initialProducts = [] }: { initialProd
             const gallery = getProductGallery(p, FALLBACK_IMG);
             const img = gallery[0] || p.image || FALLBACK_IMG;
             const name = p.name || "Producto";
-            const price = Number(p.price) || 0;
             return (
               <article className="home-featured-card" key={p.id}>
                 <a href={productPath(p)} className="home-featured-card__link" aria-label={`Ver ${name}`}>
@@ -142,7 +141,6 @@ export default function FeaturedCarousel({ initialProducts = [] }: { initialProd
                   </div>
                   <div className="home-featured-card__body">
                     <h3 className="home-featured-card__title">{name}</h3>
-                    <p className="home-featured-card__price">${price.toLocaleString("es-AR")}</p>
                   </div>
                 </a>
               </article>

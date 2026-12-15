@@ -18,6 +18,7 @@ import {
   productPath,
 } from "@/lib/catalog-helpers";
 import { getProductImageFallback } from "@/lib/products";
+import { transferPrice } from "@/lib/checkout";
 
 const FALLBACK_IMG = getProductImageFallback();
 
@@ -214,6 +215,7 @@ export default function QuickViewModal({
                 {typeLabel}
               </span>
             )}
+            <span className="product-transfer-price">${transferPrice(product.price).toLocaleString("es-AR")} con transferencia</span>
           </div>
           {product.description && <p className="product-quickview__desc">{product.description}</p>}
 

@@ -36,6 +36,7 @@ import {
 import { db } from '@/lib/firebase/client';
 import { SAMPLE_PRODUCTS, normalizeProduct, getFromSample, getProductImageFallback, sanitizeImageUrl } from '@/lib/products-data.js';
 import type { Product } from '@/lib/types';
+import { isAvailable } from '@/lib/catalog-helpers';
 
 const COLLECTION = 'products';
 
@@ -130,6 +131,8 @@ const FEATURED_LIMIT = 8;
 
 /** Mismo criterio que legacy/js/home-featured.js: `featured` por featuredOrder, o todo el catálogo si no hay ninguno marcado. */
 export function pickFeatured(all: Product[]): Product[] {
+    // Agotados fuera: la vidriera de la home no muestra lo que no se puede comprar.
+    all = all.filter((p) => isAvailable(p));
     const flagged = all
         .filter((p) => p.featured === true)
         .sort((a, b) => (a.featuredOrder ?? Infinity) - (b.featuredOrder ?? Infinity));

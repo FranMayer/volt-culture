@@ -287,7 +287,7 @@ export default async function Home() {
                 <p className="drop__copy">
                   Volúmenes de calle con lectura racing. Telas y siluetas pensadas para transición
                   paddock–asfalto. Diseño 100% propio desde Córdoba. Unidades limitadas, sin reposición en
-                  caliente. Registrate para ser el primero en enterarte.
+                  caliente. Cuando se agota, se agota.
                 </p>
                 <a className="btn btn--fill" href="/catalogo">
                   VER COLECCIÓN →

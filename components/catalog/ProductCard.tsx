@@ -3,6 +3,7 @@
 import type { Product } from "@/lib/types";
 import { getProductGallery, getProductTypeLabel, isAvailable, isHoodieProduct, productPath } from "@/lib/catalog-helpers";
 import { getProductImageFallback } from "@/lib/products";
+import { transferPrice } from "@/lib/checkout";
 
 const FALLBACK_IMG = getProductImageFallback();
 
@@ -109,6 +110,7 @@ export default function ProductCard({
               {typeLabel}
             </span>
           )}
+          <span className="product-transfer-price">${transferPrice(product.price).toLocaleString("es-AR")} con transferencia</span>
         </div>
         <button
           type="button"

@@ -17,6 +17,7 @@ import {
   isSizeAvailable,
 } from "@/lib/catalog-helpers";
 import { getProductImageFallback } from "@/lib/products";
+import { transferPrice } from "@/lib/checkout";
 
 const FALLBACK_IMG = getProductImageFallback();
 
@@ -69,6 +70,22 @@ export default function ProductDetail({ product }: { product: Product }) {
   }, [selectedColor, product, gallery]);
 
   const currentImage = gallery[galleryIndex] || product.image || FALLBACK_IMG;
+
+  const [shareLabel, setShareLabel] = useState("Compartir");
+  async function handleShare() {
+    const url = location.href.split(/[?#]/)[0];
+    try {
+      if (navigator.share) {
+        await navigator.share({ title: product.name, url });
+      } else {
+        await navigator.clipboard.writeText(url);
+        setShareLabel("Link copiado ✓");
+        setTimeout(() => setShareLabel("Compartir"), 2000);
+      }
+    } catch {
+      /* usuario canceló el share: no es error */
+    }
+  }
 
   function handleAddOrRemove() {
     if (inCart) {
@@ -128,6 +145,7 @@ export default function ProductDetail({ product }: { product: Product }) {
               {typeLabel}
             </span>
           )}
+          <span className="product-transfer-price">${transferPrice(product.price).toLocaleString("es-AR")} con transferencia</span>
         </div>
         {product.description && <p className="pp-desc">{product.description}</p>}
 
@@ -238,6 +256,10 @@ export default function ProductDetail({ product }: { product: Product }) {
         <a className="product-personalize-link" href="/personalizacion">
           ¿Lo querés en otro color o prenda? Personalizalo →
         </a>
+        {/* Mismo share que QuickViewModal: la URL de esta página es la canónica. */}
+        <button type="button" className="product-quickview__share-btn" onClick={handleShare}>
+          {shareLabel}
+        </button>
       </div>
     </div>
   );

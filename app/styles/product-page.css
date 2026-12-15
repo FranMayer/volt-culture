@@ -94,3 +94,8 @@
     line-height: 1.6;
     margin: 0 0 0.5rem;
 }
+
+/* Compartir: .pp-info es flex column y estiraría el botón al ancho total (texto centrado). */
+.pp-info .product-quickview__share-btn {
+    align-self: flex-start;
+}

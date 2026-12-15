@@ -1636,6 +1636,15 @@ body.quickview-open {
     font-weight: 700;
 }
 
+/* Precio con transferencia en card / página de producto: misma voz que el carrito. */
+.product-transfer-price {
+    flex-basis: 100%;
+    font-family: var(--font-ds-mono);
+    font-size: 11px;
+    letter-spacing: 0.04em;
+    color: #6daa6d;
+}
+
 /* ── Transfer button ──────────────────────────────────── */
 .cart-transfer-btn {
     width: calc(100% - 32px) !important;

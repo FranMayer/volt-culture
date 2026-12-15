@@ -86,6 +86,12 @@ export default function CatalogFilterBar({
     })),
   ];
 
+  // Las opciones sin productos (PRONTO) van al final; sort es estable, así que
+  // "Todo"/"Todas" queda primero y el resto conserva su orden.
+  const bySoon = (a: Item, b: Item) => Number(!!a.soon) - Number(!!b.soon);
+  prenda.sort(bySoon);
+  estetica.sort(bySoon);
+
   // <a> real: cada filtro tiene URL propia (copiable, compartible). El click
   // normal lo maneja el router; ctrl/cmd/shift/alt y middle-click caen en el
   // comportamiento nativo.
