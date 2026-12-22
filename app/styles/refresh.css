@@ -1475,3 +1475,523 @@ main > .shop-page-header {
         height: 36px;
     }
 }
+
+/* ═══ Resto del sitio: resultado de pago, 404, portada, estáticas, pedidos, footer ═══ */
+
+/* Botones: una sola forma, dos jerarquías. */
+.btn-result-primary,
+.btn-result-ghost,
+.orders-empty__cta,
+.orders-empty__retry,
+.howbuy__main .btn,
+.envios__main .btn,
+.news-cta-bar .btn,
+.home-page .drop .btn,
+.home-page .manifesto .btn {
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    min-height: 46px;
+    box-sizing: border-box;
+    padding: 0 22px !important;
+    background: transparent !important;
+    border: 1px solid var(--volt-line) !important;
+    border-radius: 8px !important;
+    box-shadow: none !important;
+    color: #fff !important;
+    font: 500 12px/1.3 var(--font-ds-mono) !important;
+    letter-spacing: 0.08em !important;
+    text-align: center;
+    text-decoration: none;
+    text-transform: uppercase !important;
+}
+
+.btn-result-ghost:hover,
+.orders-empty__retry:hover,
+.howbuy__main .btn:hover,
+.envios__main .btn:hover,
+.news-cta-bar .btn-secondary:hover {
+    background: rgba(255, 255, 255, 0.06) !important;
+    border-color: var(--volt-line-strong) !important;
+}
+
+.btn-result-primary,
+.orders-empty__cta,
+.howbuy__main .howbuy__cta-wrap .btn,
+.news-cta-bar .btn:not(.btn-secondary),
+.home-page .drop .btn,
+.home-page .manifesto .btn {
+    background: #c1121f !important;
+    border-color: #c1121f !important;
+}
+
+.btn-result-primary:hover,
+.orders-empty__cta:hover,
+.howbuy__main .howbuy__cta-wrap .btn:hover,
+.news-cta-bar .btn:not(.btn-secondary):hover,
+.home-page .drop .btn:hover,
+.home-page .manifesto .btn:hover {
+    background: #d81a29 !important;
+    border-color: #d81a29 !important;
+}
+
+.news-cta-bar .btn::before {
+    display: none !important;
+}
+
+/* ─── Resultado de pago y 404 ─── */
+.result-page {
+    min-height: calc(100vh - 77px);
+}
+
+.result-box {
+    box-sizing: border-box;
+    padding: 2.5rem 2rem;
+    background: #0e0e0e;
+    border-color: var(--volt-line);
+    border-radius: 14px !important;
+}
+
+.result-body,
+.result-order,
+.result-order span {
+    color: var(--volt-text-2);
+}
+
+.result-order {
+    font-size: 12px;
+    letter-spacing: 0.06em;
+}
+
+.result-order span {
+    color: #fff;
+}
+
+.result-divider {
+    border-top-color: var(--volt-line);
+    margin: 1.75rem 0;
+}
+
+.result-code {
+    margin: 0 0 0.5rem;
+    color: #c1121f;
+    font: 700 clamp(5rem, 20vw, 7rem) / 0.85 var(--font-ds-display);
+}
+
+/* ─── Portada: secciones bajo el hero ───
+   `div.home-page`: home.css se carga después que este archivo y empata en !important. */
+div.home-page .identity,
+div.home-page .drop {
+    padding-top: clamp(40px, 5vw, 64px) !important;
+    padding-bottom: clamp(40px, 5vw, 64px) !important;
+}
+
+div.home-page .manifesto {
+    padding-top: clamp(64px, 8vw, 104px) !important;
+    padding-bottom: clamp(64px, 8vw, 104px) !important;
+}
+
+div.home-page .section-label,
+div.home-page .identity__num,
+div.home-page .identity__desc,
+div.home-page .drop__meta,
+div.home-page .manifesto__sub {
+    color: var(--volt-text-2) !important;
+}
+
+div.home-page .identity__desc {
+    font-size: 14px !important;
+}
+
+div.home-page .identity__grid {
+    gap: 16px !important;
+    background: transparent !important;
+    border: 0 !important;
+}
+
+div.home-page .identity__card {
+    background: var(--volt-surface) !important;
+    border: 1px solid var(--volt-line) !important;
+    border-radius: 8px !important;
+}
+
+div.home-page .identity__card:hover {
+    background: var(--volt-surface) !important;
+    border-color: var(--volt-line-strong) !important;
+}
+
+/* Las marcas de esquina recta no conviven con el borde redondeado. */
+div.home-page .identity__card::before,
+div.home-page .identity__card::after {
+    display: none !important;
+}
+
+div.home-page .drop__split {
+    overflow: hidden;
+    background: var(--volt-surface);
+    border-color: var(--volt-line) !important;
+    border-radius: 14px !important;
+}
+
+div.home-page .drop__visual img {
+    position: absolute;
+    inset: 0;
+    object-fit: cover !important;
+}
+
+div.home-page .drop__visual::after {
+    background: rgba(0, 0, 0, 0.25) !important;
+}
+
+div.home-page .drop .btn {
+    align-self: flex-start;
+}
+
+/* ─── Envíos, Personalización y Novedades ─── */
+.envios__main {
+    padding: 72px clamp(20px, 4vw, 40px) 40px !important;
+}
+
+/* El resplandor va detrás del título y se desvanece solo, sin recorte; la
+   palabra gigante de fondo le pasaba por detrás al texto. */
+.envios-page__header,
+.news-page__header {
+    overflow: visible !important;
+}
+
+.envios-page__header .volt-watermark,
+.news-page__header .volt-watermark {
+    display: none;
+}
+
+.envios-page__header.volt-glow::before,
+.news-page__header.volt-glow::before {
+    top: 50%;
+    left: 50%;
+    width: min(100%, 720px);
+    height: 380px;
+    background: radial-gradient(closest-side, rgba(193, 18, 31, 0.2), rgba(193, 18, 31, 0));
+    transform: translate(-50%, -50%);
+}
+
+.envios-page__lead {
+    color: var(--volt-text-2) !important;
+    letter-spacing: 0.06em !important;
+}
+
+/* Envíos tiene 4 tarjetas: 2×2 en vez de 3 y una suelta. */
+.envios__main[aria-labelledby="envios-page-title"] .container {
+    max-width: 800px;
+}
+
+@media (min-width: 769px) {
+    .envios__main[aria-labelledby="envios-page-title"] .card {
+        flex: 1 1 320px;
+    }
+}
+
+.envios__main .container {
+    gap: 16px;
+    padding: 0;
+}
+
+.envios__main .card {
+    align-items: flex-start;
+    box-sizing: border-box;
+    min-height: 0;
+    padding: 28px;
+    background: var(--volt-surface) !important;
+    border-color: var(--volt-line) !important;
+    border-radius: 8px !important;
+    text-align: left;
+}
+
+.envios__main .card:hover {
+    background: var(--volt-surface) !important;
+    border-color: var(--volt-line-strong) !important;
+    transform: none;
+}
+
+.envios__main .card::before {
+    display: none;
+}
+
+.envios__main .card p,
+.howbuy__step-text {
+    color: var(--volt-text-2) !important;
+}
+
+.envios__main .card p a {
+    color: #fff;
+    text-underline-offset: 3px;
+}
+
+.envios-card__cta {
+    align-self: flex-start !important;
+}
+
+.howbuy__main {
+    box-sizing: border-box;
+    width: calc(100% - 2 * clamp(20px, 4vw, 40px));
+    margin: 0 auto 72px;
+    padding: 48px clamp(20px, 5vw, 56px) !important;
+    background: var(--volt-surface) !important;
+    border-color: var(--volt-line) !important;
+    border-radius: 14px !important;
+}
+
+.news-page {
+    background: transparent;
+    padding-bottom: 72px;
+}
+
+.news-page__header {
+    padding: 72px 20px 24px !important;
+    background: transparent !important;
+    border: 0 !important;
+}
+
+.news-page__header::after {
+    display: none;
+}
+
+.news-card {
+    background: var(--volt-surface) !important;
+    border-color: var(--volt-line) !important;
+    border-radius: 14px !important;
+}
+
+.news-card:hover {
+    border-color: var(--volt-line-strong) !important;
+}
+
+.news-card__media {
+    height: 100%;
+    min-height: 300px;
+}
+
+.news-card__img {
+    position: absolute;
+    inset: 0;
+    min-height: 0;
+}
+
+.news-card__tag {
+    padding: 6px 12px;
+    background: rgba(14, 14, 14, 0.75) !important;
+    border-color: transparent !important;
+    border-radius: 999px !important;
+    color: #fff !important;
+    letter-spacing: 0.04em !important;
+}
+
+.news-card__body {
+    padding: 28px;
+}
+
+.news-card__date,
+.news-card__excerpt {
+    color: var(--volt-text-2) !important;
+}
+
+.news-card__read {
+    padding: 0;
+    border: 0 !important;
+    color: #fff !important;
+}
+
+.news-card__read:hover {
+    background: none !important;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+}
+
+.news-page > .news-cta-bar {
+    margin-top: 0;
+    padding: 40px 20px 0 !important;
+}
+
+/* ─── Nosotros ─── */
+.about-pillar {
+    background: var(--volt-surface) !important;
+    border-color: var(--volt-line) !important;
+    border-radius: 8px !important;
+}
+
+.about-pillar:hover {
+    background: var(--volt-surface) !important;
+    border-color: var(--volt-line-strong) !important;
+    transform: none;
+}
+
+.about-pillar__text {
+    color: var(--volt-text-2) !important;
+}
+
+.about-split__visual .about-photo-placeholder {
+    overflow: hidden;
+    border-color: var(--volt-line);
+    border-radius: 14px !important;
+}
+
+/* ─── Mis pedidos ─── */
+.orders-empty__desc {
+    color: var(--volt-text-2) !important;
+}
+
+.order-card {
+    overflow: hidden;
+    background: var(--volt-surface) !important;
+    border-color: var(--volt-line) !important;
+    border-radius: 14px !important;
+}
+
+.order-card:hover {
+    background: var(--volt-surface) !important;
+    border-color: var(--volt-line-strong) !important;
+}
+
+.order-card__date,
+.order-item__qty,
+.order-item__price,
+.order-card__total-label {
+    color: var(--volt-text-2);
+}
+
+.order-badge {
+    border-radius: 999px !important;
+}
+
+.btn-reorder {
+    min-height: 40px;
+    border-radius: 8px !important;
+}
+
+.orders-error {
+    border-radius: 8px !important;
+}
+
+/* ─── Footer ─── */
+.footer.footer--telemetry .footer-logo-img {
+    width: auto;
+    height: 64px;
+    aspect-ratio: 426 / 293;
+    margin-bottom: 16px;
+    object-fit: fill;
+}
+
+.footer-tagline,
+.footer-brand-desc,
+.footer-section a,
+.footer-nav .footer-links a {
+    color: var(--volt-text-2) !important;
+}
+
+.footer-section h3,
+.footer-heading {
+    color: #fff !important;
+    font-size: 11px !important;
+}
+
+.footer-section a:not(.social-icons a),
+.footer-nav .footer-links a {
+    padding: 6px 0 !important;
+    border: 0 !important;
+    font-size: 12px !important;
+    letter-spacing: 0.06em !important;
+}
+
+.footer-section a[href^="mailto:"] {
+    text-transform: none !important;
+}
+
+.footer-section a:not(.social-icons a):hover,
+.footer-nav .footer-links a:hover {
+    background: none !important;
+    color: #fff !important;
+}
+
+.footer-section .social-icons a {
+    padding: 0 !important;
+    border: 1px solid var(--volt-line) !important;
+    border-radius: 50% !important;
+}
+
+.footer-section .social-icons a:hover {
+    background: rgba(255, 255, 255, 0.08) !important;
+    border-color: var(--volt-line-strong) !important;
+}
+
+.footer-bottom {
+    color: #8a8a8a !important;
+    letter-spacing: 0.06em !important;
+}
+
+
+.footer a:focus-visible,
+.result-actions a:focus-visible,
+.envios__main a:focus-visible,
+.howbuy__main a:focus-visible,
+.news-page a:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 3px;
+}
+
+/* El logo ya trae "MotorSport Culture". */
+.footer-tagline {
+    display: none;
+}
+
+.news-page__intro a {
+    color: #fff !important;
+}
+
+@media (max-width: 768px) {
+    .footer.footer--telemetry .footer-logo-img {
+        margin-inline: auto;
+    }
+
+    .envios__main .card {
+        width: 100%;
+    }
+
+    .about-pillars,
+    .about-split {
+        padding: 48px 20px !important;
+    }
+}
+
+div.home-page .drop__split {
+    background: var(--volt-surface) !important;
+}
+
+div.home-page .drop__content {
+    background: transparent !important;
+}
+
+/* La foto trae una franja negra arriba y el parallax la mueve ±30px: el aumento cubre ambas cosas. */
+div.home-page .drop__visual img {
+    scale: 1.22; /* no `transform`: el parallax lo escribe inline */
+}
+
+/* volt-ds pisa ancho y padding con #main-content: el título quedaba pegado al header. */
+#main-content.orders-page:not(.orders-page--empty):not(.orders-page--load-error) {
+    max-width: 800px;
+    padding-top: calc(var(--volt-ds-header-h) + 40px) !important;
+}
+
+.order-card .btn-reorder:not(.btn-reorder--done) {
+    border-color: var(--volt-line) !important;
+    color: #fff !important;
+}
+
+.order-card__shipping a,
+.order-badge--failed,
+.order-badge--mp_error {
+    color: #ff6b78 !important;
+}
+
+.order-card__date,
+.order-card__total-label {
+    color: var(--volt-text-2) !important;
+}

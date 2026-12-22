@@ -15,9 +15,9 @@ export default function Footer() {
         <div className="footer-section footer-brand">
           <img
             className="footer-logo-img"
-            src="/images-brand/Logo color y blanco.svg"
-            width={800}
-            height={800}
+            src="/images-brand/Logo color y blanco.svg#svgView(viewBox(187,270,426,293))"
+            width={426}
+            height={293}
             alt="VOLT — Motorsport Culture"
           />
           <p className="footer-tagline">Motorsport Culture</p>
