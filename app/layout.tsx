@@ -17,6 +17,7 @@ import "./styles/modal.css";
 import "./styles/checkout.css";
 import "./styles/order-result.css";
 import "./styles/mis-pedidos.css";
+import "./styles/refresh.css";
 
 import SiteChrome from "@/components/layout/SiteChrome";
 import { CartOffcanvasProvider } from "@/components/layout/CartOffcanvasContext";

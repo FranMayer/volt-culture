@@ -77,6 +77,9 @@ export default function CartOffcanvas() {
         <div className="offcanvas-header cart-offcanvas-header">
           <h5 className="offcanvas-title cart-offcanvas-title" id="offcanvasRightLabel">
             Carrito
+            {hasItems && (
+              <span className="cart-offcanvas-count">{items.reduce((n, i) => n + i.quantity, 0)}</span>
+            )}
           </h5>
           <button
             type="button"
@@ -117,7 +120,7 @@ export default function CartOffcanvas() {
                     {variantLabel && (
                       <div className="cart-item__meta">{variantLabel}</div>
                     )}
-                    <div className="cart-item__meta">
+                    <div className="cart-item__meta cart-item__meta--qty">
                       <span className="qty-control">
                         <button
                           type="button"
@@ -139,8 +142,7 @@ export default function CartOffcanvas() {
                           +
                         </button>
                       </span>
-                      {" - "}
-                      {formatARS(item.price * item.quantity)}
+                      <span className="cart-item__price">{formatARS(item.price * item.quantity)}</span>
                     </div>
                   </div>
                   <button
@@ -149,12 +151,15 @@ export default function CartOffcanvas() {
                     aria-label="Quitar del carrito"
                     onClick={() => removeItem(key)}
                   >
-                    ✕
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
                   </button>
                 </li>
               );
             })}
           </ul>
+          <p className="cart-coupon-note" style={displayStyle}>
+            ¿Tenés un cupón? Lo cargás al pagar.
+          </p>
           <div className="cart-total-row" style={displayStyle}>
             <span className="cart-total-label">Total:</span>
             <span id="cart-total" className="cart-total-amount">
@@ -177,10 +182,6 @@ export default function CartOffcanvas() {
           >
             Pagar con Mercado Pago
           </button>
-          <p className="cart-mp-trust">
-            Pagos seguros. Mercado Pago procesa el cobro y la seguridad de tu
-            transacción.
-          </p>
           <button
             id="transfer-btn"
             type="button"
@@ -191,6 +192,9 @@ export default function CartOffcanvas() {
           >
             Transferencia — 10% OFF
           </button>
+          <p className="cart-mp-trust" style={displayStyle}>
+            Pagos seguros. Mercado Pago procesa el cobro.
+          </p>
           <button
             id="clear-cart"
             type="button"
@@ -199,7 +203,7 @@ export default function CartOffcanvas() {
             disabled={!hasItems}
             onClick={clear}
           >
-            Vaciar Carrito
+            Vaciar carrito
           </button>
         </div>
       </div>

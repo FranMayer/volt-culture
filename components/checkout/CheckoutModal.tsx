@@ -422,7 +422,12 @@ export default function CheckoutModal() {
                 <div className="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-lg">
                     <div className="modal-content">
                         <div className="modal-header">
-                            <h5 className="modal-title" id="customerDataModalTitle">CHECKOUT</h5>
+                            <div>
+                                <h5 className="modal-title" id="customerDataModalTitle">CHECKOUT</h5>
+                                <p className="volt-checkout-sub">
+                                    {mode === "transfer" ? "Transferencia bancaria, 10% off" : "Pago seguro con Mercado Pago"}
+                                </p>
+                            </div>
                             <button
                                 type="button"
                                 className="btn-close btn-close-white"
@@ -463,6 +468,7 @@ export default function CheckoutModal() {
                                             id="customerName"
                                             required
                                             autoComplete="name"
+                                            placeholder="Ingresá tu nombre completo"
                                             value={customer.name}
                                             onChange={(e) => setCustomer((c) => ({ ...c, name: e.target.value }))}
                                         />
@@ -503,6 +509,7 @@ export default function CheckoutModal() {
                                             id="customerEmail"
                                             required
                                             autoComplete="email"
+                                            placeholder="correo@ejemplo.com"
                                             value={customer.email}
                                             onChange={(e) => setCustomer((c) => ({ ...c, email: e.target.value }))}
                                         />

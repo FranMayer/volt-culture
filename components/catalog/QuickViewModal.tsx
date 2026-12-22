@@ -8,6 +8,8 @@ import { useCartStore } from "@/lib/cart/store";
 import { useCartOffcanvas } from "@/components/layout/CartOffcanvasContext";
 import {
   MAX_QTY_PER_LINE as QTY_MAX,
+  PRODUCTION_LINES,
+  catalogHref,
   defaultVariantSelection,
   getImageForColor,
   getProductGallery,
@@ -69,6 +71,8 @@ export default function QuickViewModal({
 
   const available = isAvailable(product, selectedSize);
   const typeLabel = getProductTypeLabel(product);
+  const lineLabel = PRODUCTION_LINES.find((l) => l.id === product.line)?.label;
+  const mediaTag = product.limited === true ? "Edición limitada" : lineLabel;
   const formattedPrice = product.price.toLocaleString("es-AR");
 
   const lineKey = cartLineKey({ id: product.id, variantColor: selectedColor, variantSize: selectedSize });
@@ -156,9 +160,10 @@ export default function QuickViewModal({
         aria-label={`Detalle de ${product.name || "producto"}`}
       >
         <button type="button" className="product-quickview__close" aria-label="Cerrar" onClick={onClose}>
-          ×
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
         </button>
         <div className="product-quickview__media">
+          {mediaTag && <span className="product-quickview__tag">{mediaTag}</span>}
           <img
             className="product-quickview__img"
             data-cart-img=""
@@ -184,7 +189,7 @@ export default function QuickViewModal({
                 aria-label="Imagen anterior"
                 onClick={() => setGallery(galleryIndex - 1)}
               >
-                ‹
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6" /></svg>
               </button>
               <button
                 type="button"
@@ -192,7 +197,7 @@ export default function QuickViewModal({
                 aria-label="Imagen siguiente"
                 onClick={() => setGallery(galleryIndex + 1)}
               >
-                ›
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6" /></svg>
               </button>
               <div className="product-quickview__dots">
                 {gallery.map((_: string, i: number) => (
@@ -207,6 +212,17 @@ export default function QuickViewModal({
           )}
         </div>
         <div className="product-quickview__info">
+          <nav className="product-quickview__crumbs" aria-label="Ubicación">
+            <a href="/">Inicio</a>
+            <span aria-hidden="true">/</span>
+            <a href="/catalogo">Tienda</a>
+            {product.category && (
+              <>
+                <span aria-hidden="true">/</span>
+                <a href={catalogHref({ line: "all", category: product.category })}>{product.category}</a>
+              </>
+            )}
+          </nav>
           <h2 className="product-quickview__title">{product.name || ""}</h2>
           <div className="product-price-row">
             <p className="product-price">${formattedPrice}</p>
@@ -236,6 +252,7 @@ export default function QuickViewModal({
                     onClick={() => setSelectedColor(variant.color)}
                   />
                 ))}
+                {selectedColor && <span className="color-name">{selectedColor}</span>}
               </div>
             </div>
           )}
@@ -336,7 +353,7 @@ export default function QuickViewModal({
 
           <div className="product-quickview__share">
             <a className="product-quickview__permalink" href={productPath(product)}>
-              Página del producto →
+              Ver detalles del producto →
             </a>
             <button type="button" className="product-quickview__share-btn" onClick={handleShare}>
               {shareLabel}

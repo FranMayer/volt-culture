@@ -184,13 +184,12 @@ export default function FeaturedCarousel({ initialProducts = [] }: { initialProd
     <aside className="hero-featured" aria-labelledby="home-featured-heading">
       <div className="hero-featured__head">
         <div>
-          <p className="hero-featured__eyebrow">/ 001 — SHOP</p>
           <h2 className="hero-featured__title" id="home-featured-heading">
             Destacados
           </h2>
         </div>
         <a className="hero-featured__link" href="/catalogo">
-          Tienda →
+          Ver tienda →
         </a>
       </div>
       {/* Solo en el DOM si hay algo que decir: con productos listos no queda el
@@ -236,6 +235,7 @@ export default function FeaturedCarousel({ initialProducts = [] }: { initialProd
                   </div>
                   <div className="home-featured-card__body">
                     <h3 className="home-featured-card__title">{name}</h3>
+                    <p className="home-featured-card__price">${p.price.toLocaleString("es-AR")}</p>
                   </div>
                 </a>
               </article>

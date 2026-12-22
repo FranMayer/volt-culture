@@ -167,10 +167,13 @@ export default function AuthModal() {
                 <div className="modal-dialog modal-dialog-centered">
                     <div className="modal-content auth-modal-content">
                         <div className="auth-modal-header">
-                            <div className="auth-brand">
-                                <span className="auth-brand-mark" aria-hidden="true">V</span>
-                                <span className="auth-brand-word">VOLT</span>
-                            </div>
+                            <img
+                                className="auth-logo"
+                                src="/images-brand/Logo color y blanco.svg#svgView(viewBox(187,270,426,293))"
+                                width={426}
+                                height={293}
+                                alt="VOLT Motorsport Culture"
+                            />
                             <button
                                 type="button"
                                 className="btn-close btn-close-white"

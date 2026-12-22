@@ -164,6 +164,7 @@ export default function ProductDetail({ product }: { product: Product }) {
                   onClick={() => setSelectedColor(variant.color)}
                 />
               ))}
+              {selectedColor && <span className="color-name">{selectedColor}</span>}
             </div>
           </div>
         )}

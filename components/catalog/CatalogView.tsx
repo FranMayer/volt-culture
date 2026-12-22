@@ -198,6 +198,11 @@ function CatalogContent({ initialProducts, query, line }: { initialProducts: Pro
               ? lineInfo.intro
               : "Streetwear y motorsport — elegí categoría, talle y color. Agregá al carrito y elegí cómo pagar."}
           </p>
+          {visible.length > 0 && (
+            <p className="shop-page-header__count">
+              {visible.length} {visible.length === 1 ? "producto" : "productos"}
+            </p>
+          )}
         </header>
 
         <CatalogFilterBar

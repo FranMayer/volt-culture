@@ -2,6 +2,7 @@
 
 import { useRef, useState } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useCartOffcanvas } from "./CartOffcanvasContext";
 import { useCartStore, cartCount } from "@/lib/cart/store";
 import { useAuth } from "@/components/auth/AuthProvider";
@@ -24,6 +25,17 @@ export default function Navbar() {
   const badgeRef = useRef<HTMLSpanElement>(null);
   useFlipBadge(badgeRef);
 
+  const pathname = usePathname();
+  const linkProps = (href: string) => {
+    const active = pathname === href || !!pathname?.startsWith(`${href}/`);
+    return {
+      href,
+      className: `nav-link${active ? " active" : ""}`,
+      "aria-current": active ? ("page" as const) : undefined,
+      onClick: closeMenu,
+    };
+  };
+
   const closeMenu = () => setMenuOpen(false);
   const toggleMenu = () => setMenuOpen((v) => !v);
 
@@ -39,42 +51,55 @@ export default function Navbar() {
         <Link href="/" className="logo-link logo-lockup" aria-label="VOLT — Inicio">
           <img
             className="site-logo site-logo--navbar"
-            src="/images-brand/Logo color y blanco.svg"
-            width={800}
-            height={800}
+            src="/images-brand/Logo color y blanco.svg#svgView(viewBox(187,270,426,293))"
+            width={426}
+            height={293}
             alt="VOLT — Motorsport Culture"
           />
         </Link>
 
         <ul id="navMenu" className={menuOpen ? "active" : ""}>
           <li>
-            <Link href="/catalogo" className="nav-link" onClick={closeMenu}>
+            <Link {...linkProps("/catalogo")}>
               Tienda
             </Link>
           </li>
           <li>
-            <Link href="/about" className="nav-link" onClick={closeMenu}>
+            <Link {...linkProps("/about")}>
               Nosotros
             </Link>
           </li>
           <li>
-            <Link href="/envios" className="nav-link" onClick={closeMenu}>
+            <Link {...linkProps("/envios")}>
               Envíos
             </Link>
           </li>
           <li>
-            <Link href="/personalizacion" className="nav-link" onClick={closeMenu}>
+            <Link {...linkProps("/personalizacion")}>
               Personalización
             </Link>
           </li>
           <li>
-            <Link href="/novedades" className="nav-link" onClick={closeMenu}>
+            <Link {...linkProps("/novedades")}>
               Novedades
             </Link>
           </li>
         </ul>
 
         <div className="header-actions">
+          <button
+            type="button"
+            className="nav-cart"
+            aria-label={count > 0 ? `Ver carrito, ${count} en total` : "Ver carrito"}
+            aria-controls="offcanvasRight"
+            onClick={toggleCart}
+          >
+            <svg width={20} height={20} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M5 8h14l1 13H4z" />
+              <path d="M8.5 8V6.5a3.5 3.5 0 0 1 7 0V8" />
+            </svg>
+            {count > 0 && <span className="nav-cart__count">{count > 99 ? "99+" : count}</span>}
+          </button>
           {/* legacy store-auth.js:130-163 `_updateNavbar` — `.loaded` gates
               the CSS fade-in until auth state resolves (avoids a flash of
               the wrong state on first paint). */}

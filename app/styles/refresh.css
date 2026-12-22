@@ -1,0 +1,1477 @@
+/* Refresh visual 2026-12: capa final sobre el CSS portado (se importa última).
+   Los !important son para ganarle al reset global de volt-ds
+   (`* { border-radius: 0 !important }`) y a sus overrides; no agregan estilos
+   nuevos por fuera de header, flotantes, catálogo, hero y modal de login. */
+
+:root {
+    --volt-ds-header-h: 77px;
+    --volt-ds-grid-line: rgba(255, 255, 255, 0.03);
+    --volt-line: rgba(255, 255, 255, 0.16);
+    --volt-line-strong: rgba(255, 255, 255, 0.45);
+    --volt-surface: #121212;
+    --volt-text-2: #a3a3a3;
+}
+
+/* ─── Header ─── */
+#mainHeader {
+    min-height: 76px !important;
+}
+
+/* El src recorta el margen vacío del SVG (#svgView), así que el alto es el del logo real. */
+#mainHeader .site-logo--navbar {
+    height: 46px !important;
+    aspect-ratio: 426 / 293;
+    object-fit: fill !important;
+}
+
+#mainHeader ul a.nav-link {
+    color: var(--volt-text-2) !important;
+    font-size: 12px !important;
+    letter-spacing: 0.08em !important;
+}
+
+#mainHeader ul a.nav-link:hover,
+#mainHeader ul a.nav-link:focus-visible,
+#mainHeader ul a.nav-link.active {
+    color: #fff !important;
+}
+
+.header-actions {
+    gap: 12px !important;
+}
+
+.auth-btn {
+    border-radius: 999px !important;
+}
+
+.auth-btn--in {
+    min-height: 40px;
+    padding: 0 20px !important;
+    background: rgba(255, 255, 255, 0.04) !important;
+    color: #fff !important;
+    border: 1px solid rgba(255, 255, 255, 0.28) !important;
+    letter-spacing: 0.08em !important;
+    box-shadow: none !important;
+}
+
+.auth-btn--in:hover {
+    background: #fff !important;
+    border-color: #fff !important;
+    color: #000 !important;
+}
+
+.nav-cart {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    background: transparent;
+    border: 0;
+    border-radius: 999px !important;
+    color: #d4d4d4;
+    cursor: pointer;
+    transition: color 0.2s ease, background 0.2s ease;
+}
+
+.nav-cart:hover {
+    color: #fff;
+    background: rgba(255, 255, 255, 0.08);
+}
+
+.nav-cart__count {
+    position: absolute;
+    top: 2px;
+    right: 0;
+    min-width: 17px;
+    padding: 0 4px;
+    background: var(--volt-ds-red);
+    border-radius: 999px !important;
+    color: #fff;
+    font: 500 10px/17px var(--font-ds-mono);
+    text-align: center;
+}
+
+.auth-btn:focus-visible,
+.nav-cart:focus-visible,
+.btn-cart:focus-visible,
+.whatsapp-float:focus-visible {
+    outline: 2px solid #fff !important;
+    outline-offset: 3px !important;
+}
+
+@media screen and (min-width: 769px) {
+    /* Punto rojo bajo la sección actual (el subrayado queda para las pestañas). */
+    #mainHeader ul a.nav-link.active {
+        box-shadow: none !important;
+    }
+
+    #mainHeader ul a.nav-link.active::after {
+        content: "" !important;
+        display: block !important;
+        position: absolute !important;
+        left: 50% !important;
+        bottom: -4px !important;
+        width: 5px !important;
+        height: 5px !important;
+        margin-left: -2.5px !important;
+        background: var(--volt-ds-red) !important;
+        border-radius: 50% !important;
+        transform: none !important;
+    }
+}
+
+@media screen and (max-width: 768px) {
+    :root {
+        --volt-ds-header-h: 65px;
+    }
+
+    #mainHeader {
+        min-height: 64px !important;
+    }
+
+    #mainHeader .site-logo--navbar {
+        height: 38px !important;
+    }
+
+    #mainHeader ul {
+        top: 64px !important;
+        width: 100% !important;
+        max-width: none !important;
+        gap: 0 !important;
+        border-left: 0 !important;
+    }
+
+    /* Al abrir el menú la sesión se queda en la barra. mediaquery.css la bajaba
+       a una posición fija calculada para 4 links y tapaba "Novedades". */
+    #mainHeader.menu-open .auth-nav {
+        position: static !important;
+        flex-direction: row !important;
+        background: transparent !important;
+        border-bottom: 0 !important;
+    }
+
+    #mainHeader.menu-open .auth-nav .auth-btn {
+        width: auto !important;
+    }
+
+    #mainHeader.menu-open .auth-nav .auth-btn:not(.auth-btn--in) {
+        padding: 8px 12px !important;
+    }
+
+    /* En mobile el carrito ya está en el flotante, al alcance del pulgar. */
+    .nav-cart {
+        display: none;
+    }
+
+    .auth-btn--in {
+        padding: 0 16px !important;
+        font-size: 11px !important;
+    }
+}
+
+/* ─── Flotantes: mismo tamaño, misma columna, sin bloques de color ─── */
+.btn-cart,
+.whatsapp-float {
+    box-sizing: border-box !important;
+    width: 54px !important;
+    height: 54px !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    padding: 0 !important;
+    background: #161616 !important;
+    border: 1px solid var(--volt-line) !important;
+    border-radius: 50% !important;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45) !important;
+    color: #fff !important;
+}
+
+/* 1001 y no 1100: quedaba encendido por encima del backdrop de los modales. */
+.whatsapp-float {
+    bottom: calc(clamp(16px, 3vw, 28px) + 66px) !important;
+    z-index: 1001 !important;
+}
+
+.whatsapp-float svg,
+.btn-cart__icon {
+    width: 24px !important;
+    height: 24px !important;
+}
+
+.btn-cart:hover {
+    background: var(--volt-ds-red) !important;
+    border-color: var(--volt-ds-red) !important;
+}
+
+.whatsapp-float:hover {
+    background: #1da851 !important;
+    border-color: #1da851 !important;
+}
+
+.btn-cart .cart-badge {
+    box-sizing: border-box !important;
+    top: -4px !important;
+    right: -4px !important;
+    width: 22px !important;
+    height: 22px !important;
+    background: var(--volt-ds-red) !important;
+    border: 0 !important;
+    border-radius: 50% !important;
+    color: #fff !important;
+}
+
+/* ─── Catálogo ─── */
+.shop-page-header .volt-watermark,
+.shop-page-header .shop-page-header__deco,
+.shop-page-header .shop-page-header__brand,
+.shop-page-header::after,
+.shop-page-header.volt-glow::before {
+    display: none !important;
+}
+
+main > .shop-page-header {
+    padding-top: 36px !important;
+    padding-bottom: 12px !important;
+}
+
+.shop-page-header .section-eyebrow,
+.shop-page-header .shop-page-header__title,
+.shop-page-header .shop-page-header__desc {
+    padding-left: 0 !important;
+}
+
+.shop-page-header .section-eyebrow {
+    color: #e5384a !important;
+    font-size: 11px !important;
+}
+
+.shop-page-header .shop-page-header__title {
+    font-size: clamp(2.6rem, 4.4vw, 3.6rem) !important;
+}
+
+.shop-page-header__desc {
+    color: var(--volt-text-2) !important;
+}
+
+.shop-page-header__count {
+    margin: 10px 0 0;
+    color: var(--volt-text-2);
+    font: 400 12px/1.4 var(--font-ds-mono);
+}
+
+@media screen and (min-width: 1100px) {
+    .shop-page-header__count {
+        position: absolute;
+        right: clamp(20px, 3vw, 32px);
+        bottom: 14px;
+        margin: 0;
+    }
+}
+
+.filter-bar {
+    border-bottom: 0;
+}
+
+.filter-bar .filter-bar__row--prenda {
+    margin-bottom: 1rem;
+    border-bottom: 1px solid var(--volt-line);
+    padding-bottom: 0;
+}
+
+.filter-bar__row--prenda a {
+    padding: 0.35rem 0;
+    color: var(--volt-text-2);
+}
+
+.filter-bar__label {
+    color: var(--volt-text-2);
+}
+
+.filter-bar a.is-soon {
+    color: #8a8a8a;
+}
+
+.filter-bar__soon {
+    padding: 2px 6px;
+    background: #1c1c1c;
+    border-radius: 4px !important;
+    color: var(--volt-text-2);
+    letter-spacing: 0.04em;
+}
+
+.filter-bar__row--estetica a {
+    padding: 0.4rem 0.9rem;
+    background: var(--volt-surface);
+    border-color: var(--volt-line);
+    border-radius: 999px !important;
+    color: #d4d4d4;
+    letter-spacing: 0.04em;
+}
+
+.filter-bar__row--estetica a:hover {
+    border-color: var(--volt-line-strong);
+}
+
+.filter-bar__row--estetica a[aria-current] {
+    background: rgba(193, 18, 31, 0.28);
+    border-color: var(--volt-ds-red);
+    color: #fff;
+}
+
+.product-card {
+    background: var(--volt-surface) !important;
+    border-color: var(--volt-line) !important;
+    border-radius: 8px !important;
+}
+
+.product-card:hover {
+    border-color: var(--volt-line-strong) !important;
+}
+
+.product-index {
+    padding: 4px 7px !important;
+    background: rgba(0, 0, 0, 0.6) !important;
+    border-radius: 4px !important;
+    font: 400 11px/1.2 var(--font-ds-mono) !important;
+    opacity: 1 !important;
+    text-shadow: none !important;
+}
+
+.product-type-tag,
+.product-type-tag--alt {
+    padding: 3px 7px !important;
+    background: transparent !important;
+    border: 1px solid var(--volt-line) !important;
+    border-radius: 4px !important;
+    color: var(--volt-text-2) !important;
+}
+
+.product-transfer-price {
+    color: #7cc47c;
+}
+
+/* "Ver producto" pasa de caja a fila de acción separada por una línea. */
+.product-expand-toggle {
+    min-height: 44px !important;
+    padding: 0 !important;
+    border: 0 !important;
+    border-top: 1px solid var(--volt-line) !important;
+    font-size: 11px !important;
+    letter-spacing: 0.06em !important;
+    text-align: left !important;
+}
+
+.product-expand-toggle:hover {
+    background: transparent !important;
+    color: #ff5a68 !important;
+}
+
+@media screen and (min-width: 769px) {
+    .product-card .product-compact {
+        min-height: 0 !important;
+        padding: 1rem 1.1rem 0.3rem !important;
+    }
+
+    .product-card .product-title {
+        min-height: 0 !important;
+        margin-bottom: 0.5rem !important;
+    }
+
+    /* La descripción sigue en el HTML; se lee en el producto. */
+    .product-card .product-description {
+        display: none !important;
+    }
+}
+
+@media screen and (min-width: 1200px) {
+    .product-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    }
+}
+
+@media screen and (max-width: 768px) {
+    main > .shop-page-header {
+        padding-top: 24px !important;
+    }
+
+    #main-content .bigbox .product-card {
+        border-color: var(--volt-line) !important;
+        border-radius: 8px !important;
+    }
+
+    #main-content .bigbox .product-expand-toggle {
+        min-height: 44px !important;
+        padding: 0 !important;
+        font-size: 10px !important;
+    }
+
+    #main-content .bigbox .product-index {
+        font-size: 10px !important;
+    }
+
+    #main-content .bigbox .product-compact {
+        padding-bottom: 0 !important;
+    }
+}
+
+/* ─── Home: hero ─── */
+.home-page {
+    --volt-grid: rgba(255, 255, 255, 0.03) !important;
+    --nav-h: 76px !important;
+}
+
+.home-page .hero__badge {
+    padding-right: 0 !important;
+    background: transparent !important;
+    color: #d4d4d4 !important;
+}
+
+.home-page .hero__pulse {
+    border-radius: 50% !important;
+}
+
+.home-page .hero__sub,
+.home-page .hero__scroll {
+    color: var(--volt-text-2) !important;
+}
+
+.home-page .hero__ctas .btn {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    border-radius: 6px !important;
+    letter-spacing: 0.08em !important;
+}
+
+.home-page .hero-featured__link {
+    padding: 10px 16px !important;
+    background: rgba(255, 255, 255, 0.05) !important;
+    border: 1px solid var(--volt-line) !important;
+    border-radius: 999px !important;
+    color: #fff !important;
+    letter-spacing: 0.06em !important;
+}
+
+.home-page .hero-featured__link:hover {
+    border-color: #fff !important;
+}
+
+.home-page .hero-featured__arrow {
+    border-radius: 6px !important;
+}
+
+.home-page .hero-featured .home-featured-card__link {
+    border-radius: 8px !important;
+    overflow: hidden;
+}
+
+.home-featured-card__price {
+    margin: 6px 0 0 !important;
+    color: #d4d4d4 !important;
+    font: 400 12px/1.4 var(--font-ds-mono) !important;
+}
+
+/* Titular y destacados lado a lado desde 1200px (home.css lo hacía recién en 1701px). */
+@media (min-width: 1200px) and (max-width: 1700px) {
+    .home-page .hero {
+        justify-content: center !important;
+        min-height: max(100dvh, 680px) !important;
+        padding-top: calc(var(--nav-h) + 24px) !important;
+    }
+
+    .home-page .hero__headline {
+        /* entra "BUILT FOR THE" (5.7em) y no "FAST": corta en dos líneas */
+        max-width: 6.5em !important;
+        font-size: 7.4vw !important;
+    }
+
+    .home-page .hero__ctas {
+        margin-bottom: 0 !important;
+    }
+
+    .home-page .hero-featured {
+        position: absolute !important;
+        top: calc(50% + var(--nav-h) / 2) !important;
+        right: clamp(16px, 4vw, 48px) !important;
+        width: 40vw !important;
+        margin: 0 !important;
+        transform: translateY(-50%) !important;
+    }
+
+    .home-page .hero-featured .home-featured__grid--carousel {
+        grid-auto-columns: calc((100% - 32px) / 2.25) !important;
+        gap: 16px !important;
+    }
+
+    .home-page #homeFeaturedPrev {
+        left: -20px !important;
+    }
+
+    .home-page #homeFeaturedNext {
+        right: -20px !important;
+    }
+
+    .home-page .hero__scroll {
+        position: absolute !important;
+        bottom: 24px !important;
+        left: clamp(16px, 4vw, 48px) !important;
+        margin: 0 !important;
+    }
+}
+
+/* ─── Modal de login ─── */
+#voltAuthModal .modal-dialog {
+    max-width: 440px !important;
+}
+
+@media (max-width: 575px) {
+    #voltAuthModal .modal-dialog {
+        margin-inline: 12px !important;
+    }
+}
+
+#voltAuthModal .auth-modal-header {
+    position: relative !important;
+    justify-content: center !important;
+    padding: 28px 24px 4px !important;
+}
+
+#voltAuthModal .auth-logo {
+    display: block !important;
+    width: auto !important;
+    height: 76px !important;
+    aspect-ratio: 426 / 293;
+}
+
+#voltAuthModal .auth-modal-header .btn-close {
+    position: absolute !important;
+    top: 14px !important;
+    right: 14px !important;
+    box-sizing: border-box !important;
+    width: 40px !important;
+    height: 40px !important;
+    padding: 0 !important;
+    background-size: 14px !important;
+    /* El ícono de bs-shim es negro: sin invertirlo no se ve sobre el modal. */
+    filter: invert(1) !important;
+    opacity: 0.7 !important;
+}
+
+#voltAuthModal .auth-modal-header .btn-close:hover,
+#voltAuthModal .auth-modal-header .btn-close:focus-visible {
+    opacity: 1 !important;
+}
+
+#voltAuthModal .auth-submit-btn {
+    background: var(--volt-ds-red) !important;
+    box-shadow: none !important;
+}
+
+#voltAuthModal .auth-submit-btn:hover:not(:disabled) {
+    background: #d81a29 !important;
+    filter: none !important;
+}
+
+#voltAuthModal .auth-trust,
+#voltAuthModal .auth-divider-o {
+    color: #8f8f8f !important;
+}
+
+/* ─── Header con sesión iniciada: que las acciones no pisen el menú ─── */
+@media screen and (max-width: 1400px) {
+    .auth-greeting {
+        display: none !important;
+    }
+}
+
+@media screen and (min-width: 769px) and (max-width: 1200px) {
+    .nav-cart {
+        display: none;
+    }
+
+    #mainHeader ul {
+        gap: 2px !important;
+    }
+
+    #mainHeader ul a.nav-link {
+        padding: 8px 6px !important;
+        letter-spacing: 0.02em !important;
+    }
+
+    .auth-nav {
+        gap: 2px !important;
+    }
+}
+
+/* El admin suma el botón Panel: mismo ajuste, hasta un ancho mayor. */
+@media screen and (min-width: 1201px) and (max-width: 1500px) {
+    #mainHeader:has(.auth-btn--admin) ul {
+        gap: 4px !important;
+    }
+
+    #mainHeader:has(.auth-btn--admin) .auth-greeting {
+        display: none !important;
+    }
+}
+
+@media screen and (min-width: 769px) and (max-width: 900px) {
+    #mainHeader:has(.auth-btn--admin) ul a.nav-link {
+        padding: 8px 4px !important;
+        font-size: 10.5px !important;
+        letter-spacing: 0 !important;
+    }
+
+    #mainHeader:has(.auth-btn--admin) .auth-btn {
+        padding: 8px !important;
+        letter-spacing: 0.02em !important;
+    }
+}
+
+/* ─── Botón cerrar: mismo círculo en carrito, checkout, transferencia y login ───
+   El ícono de bs-shim es negro y se invierte; por eso el borde también va en negro. */
+#offcanvasRight .btn-close,
+#customerDataModal .btn-close,
+#transferSuccessModal .btn-close,
+#voltAuthModal .auth-modal-header .btn-close {
+    box-sizing: border-box !important;
+    flex: none !important;
+    width: 40px !important;
+    height: 40px !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background-size: 12px !important;
+    border: 1px solid rgba(0, 0, 0, 0.25) !important;
+    border-radius: 50% !important;
+    filter: invert(1) !important;
+    opacity: 0.8 !important;
+}
+
+#offcanvasRight .btn-close:hover,
+#customerDataModal .btn-close:hover,
+#transferSuccessModal .btn-close:hover,
+#voltAuthModal .auth-modal-header .btn-close:hover {
+    border-color: rgba(0, 0, 0, 0.6) !important;
+    opacity: 1 !important;
+}
+
+/* ─── Controles de producto (vistazo rápido, ficha y carrito) ─── */
+.variant-label {
+    margin-bottom: 0.5rem !important;
+    color: var(--volt-text-2) !important;
+    font-size: 11px !important;
+    letter-spacing: 0.06em !important;
+}
+
+.color-swatches {
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.color-swatch {
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    padding: 0;
+    border: 1px solid var(--volt-line-strong);
+    border-radius: 50% !important;
+}
+
+.color-swatch.is-active {
+    border-color: transparent;
+    box-shadow: 0 0 0 2px #0e0e0e, 0 0 0 3px #fff;
+}
+
+.color-swatch.is-active::after {
+    content: "";
+    width: 5px;
+    height: 10px;
+    margin-top: -3px;
+    border: solid #fff;
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+    /* legible también sobre muestras claras */
+    filter: drop-shadow(0 0 1px #000) drop-shadow(0 0 1px #000);
+}
+
+.color-name {
+    color: #e6e6e6;
+    font-size: 0.95rem;
+}
+
+.size-btn {
+    min-width: 42px;
+    height: 42px;
+    background: #161616 !important;
+    border-color: var(--volt-line) !important;
+    border-radius: 8px !important;
+    font-size: 13px;
+}
+
+.size-btn:hover:not(:disabled) {
+    border-color: var(--volt-line-strong) !important;
+}
+
+.size-btn.is-active {
+    background: rgba(193, 18, 31, 0.18) !important;
+    border-color: #e5384a !important;
+    color: #ff6b78 !important;
+}
+
+.qty-control {
+    background: #161616;
+    border: 1px solid var(--volt-line);
+    border-radius: 8px !important;
+}
+
+.qty-btn,
+.qty-input {
+    height: 42px;
+    background: transparent;
+    border: 0;
+    color: #fff;
+}
+
+.qty-btn {
+    width: 40px;
+}
+
+.qty-btn:hover {
+    background: rgba(255, 255, 255, 0.08);
+}
+
+.product-stock:not(.product-stock--out) {
+    align-self: flex-start;
+    width: fit-content;
+    margin: 0;
+    padding: 4px 10px;
+    background: rgba(76, 175, 90, 0.12);
+    border: 1px solid rgba(76, 175, 90, 0.35);
+    border-radius: 999px !important;
+}
+
+.product-stock:not(.product-stock--out) span {
+    color: #7cc47c !important;
+}
+
+.add-to-cart,
+.product-finalize-btn {
+    width: 100% !important;
+    height: 48px !important;
+    margin: 0 !important;
+    font-family: var(--font-ds-mono) !important;
+    border-radius: 8px !important;
+    font-size: 12px !important;
+    font-weight: 500 !important;
+    letter-spacing: 0.06em !important;
+}
+
+.add-to-cart {
+    background: var(--volt-ds-red) !important;
+    border-color: var(--volt-ds-red) !important;
+    color: #fff !important;
+}
+
+.add-to-cart:hover:not(:disabled) {
+    background: #d81a29 !important;
+    border-color: #d81a29 !important;
+    filter: none;
+}
+
+/* Ya en el carrito: quitar es secundario, finalizar la compra es lo principal. */
+.add-to-cart.add-to-cart--in-cart {
+    background: transparent !important;
+    border-color: var(--volt-line) !important;
+}
+
+.add-to-cart.add-to-cart--in-cart:hover:not(:disabled) {
+    background: rgba(255, 255, 255, 0.06) !important;
+    border-color: var(--volt-line-strong) !important;
+}
+
+.product-finalize-btn {
+    order: -1;
+    background: var(--volt-ds-red) !important;
+    border: 1px solid var(--volt-ds-red) !important;
+    color: #fff !important;
+}
+
+.product-finalize-btn:hover {
+    background: #d81a29 !important;
+}
+
+.product-trust {
+    margin-top: 0;
+    color: var(--volt-text-2);
+}
+
+.product-personalize-link {
+    align-self: flex-start;
+    margin-top: 0;
+    color: #ff6b78 !important;
+    font-size: 11px;
+    letter-spacing: 0.04em;
+    text-decoration: none !important;
+}
+
+.product-quickview__permalink,
+.product-quickview__share-btn {
+    padding: 10px 0;
+    color: var(--volt-text-2) !important;
+    font-size: 11px;
+    letter-spacing: 0.04em;
+    text-decoration: none !important;
+}
+
+.product-quickview__permalink:hover,
+.product-personalize-link:hover,
+.product-quickview__share-btn:hover {
+    color: #fff !important;
+}
+
+.pp-img img,
+.pp-thumb {
+    border-radius: 8px !important;
+}
+
+.pp-thumb {
+    overflow: hidden;
+}
+
+/* ─── Vistazo rápido ─── */
+.product-quickview__dialog {
+    background: #0e0e0e;
+    border: 1px solid var(--volt-line);
+}
+
+.product-quickview__info {
+    gap: 0.9rem;
+}
+
+.product-quickview__crumbs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding-right: 56px;
+    color: #777;
+    font: 400 11px/1.4 var(--font-ds-mono);
+}
+
+.product-quickview__crumbs a {
+    color: var(--volt-text-2);
+    text-decoration: none;
+    text-transform: capitalize;
+}
+
+.product-quickview__crumbs a:hover {
+    color: #fff;
+}
+
+.product-quickview__info .product-price-row {
+    margin: 0 !important;
+}
+
+.product-quickview__info .product-price {
+    font-size: 1.6rem !important;
+}
+
+.product-quickview__info .product-transfer-price {
+    font-size: 13px;
+}
+
+.product-quickview__desc {
+    color: #c9c9c9;
+    font-size: 0.95rem;
+    line-height: 1.6;
+}
+
+.product-quickview__info .variant-group {
+    margin: 0;
+}
+
+.product-quickview__share {
+    gap: 24px;
+    padding-top: 8px;
+    border-top: 1px solid var(--volt-line);
+}
+
+.product-quickview__close,
+.product-quickview__nav {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    background: rgba(14, 14, 14, 0.8);
+    border: 1px solid var(--volt-line);
+    border-radius: 50% !important;
+}
+
+.product-quickview__close:hover,
+.product-quickview__nav:hover {
+    background: #262626;
+    border-color: var(--volt-line-strong);
+}
+
+.product-quickview__dot {
+    border-radius: 50% !important;
+}
+
+.product-quickview__tag {
+    position: absolute;
+    top: 14px;
+    left: 14px;
+    z-index: 2;
+    padding: 5px 11px;
+    background: rgba(14, 14, 14, 0.75);
+    border-radius: 999px !important;
+    color: #fff;
+    font: 400 11px/1.4 var(--font-ds-mono);
+    pointer-events: none;
+}
+
+.product-quickview button:focus-visible,
+.product-quickview a:focus-visible,
+#offcanvasRight button:focus-visible,
+#customerDataModal button:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 2px;
+}
+
+@media (min-width: 769px) {
+    .product-quickview__dialog {
+        grid-template-rows: minmax(0, 1fr);
+        box-sizing: border-box;
+        width: min(94vw, 1080px);
+        min-height: min(90vh, 620px);
+        padding: 20px;
+        border-radius: 14px !important;
+    }
+
+    .product-quickview__media {
+        border-radius: 10px !important;
+        overflow: hidden;
+    }
+
+    .product-quickview__img {
+        /* fuera de flujo: el alto lo define la info y la foto llena su marco */
+        position: absolute;
+        inset: 0;
+        max-height: none;
+    }
+
+    .product-quickview__info {
+        padding: 6px 8px 0 32px;
+    }
+
+    .product-quickview__title {
+        font-size: 2.5rem;
+    }
+
+    .product-quickview__close {
+        top: 18px;
+        right: 18px;
+    }
+}
+
+/* ─── Carrito ─── */
+.cart-offcanvas-header {
+    align-items: center !important;
+    padding: 1.1rem 1.5rem !important;
+}
+
+.cart-offcanvas-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-family: var(--font-ds-display) !important;
+    font-size: 28px !important;
+    letter-spacing: 0.02em !important;
+}
+
+.cart-offcanvas-count {
+    min-width: 26px;
+    padding: 0 8px;
+    box-sizing: border-box;
+    background: #1e1e1e;
+    border-radius: 999px !important;
+    color: #d4d4d4;
+    font: 400 12px/24px var(--font-ds-mono);
+    text-align: center;
+}
+
+.cart-item__thumb {
+    width: 84px !important;
+    height: 84px !important;
+    border-color: var(--volt-line) !important;
+    border-radius: 8px !important;
+}
+
+.cart-item__title {
+    font-size: 1rem !important;
+}
+
+.cart-item__meta {
+    color: var(--volt-text-2) !important;
+    font-size: 12px !important;
+}
+
+.cart-item__meta--qty {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.cart-item .qty-btn,
+.cart-item .qty-input {
+    height: 36px;
+}
+
+.cart-item .qty-btn {
+    width: 36px;
+}
+
+.cart-item .qty-input {
+    width: 28px;
+}
+
+.cart-item__price {
+    color: #fff;
+    font-size: 14px;
+}
+
+.cart-item__remove {
+    width: 40px !important;
+    height: 40px !important;
+    border: 0 !important;
+    border-radius: 50% !important;
+    color: var(--volt-text-2);
+}
+
+.cart-item__remove:hover {
+    background: rgba(255, 255, 255, 0.08);
+}
+
+.cart-coupon-note {
+    flex: none;
+    margin: 0;
+    padding: 0.9rem 1.5rem;
+    color: var(--volt-text-2);
+    font-size: 13px;
+}
+
+.cart-total-row,
+.cart-transfer-row {
+    background: transparent !important;
+}
+
+.cart-total-row {
+    position: static !important;
+    padding: 1.1rem 1.5rem 0.6rem !important;
+    border-top-color: var(--volt-line) !important;
+}
+
+.cart-total-label {
+    color: var(--volt-text-2) !important;
+    font-size: 12px !important;
+}
+
+.cart-total-amount {
+    font-family: var(--font-ds-body) !important;
+    font-size: 1.6rem !important;
+}
+
+.cart-transfer-label,
+.cart-transfer-amount {
+    color: #7cc47c !important;
+}
+
+.cart-transfer-amount {
+    font-family: var(--font-ds-body) !important;
+    font-size: 15px !important;
+}
+
+.cart-checkout-btn,
+.cart-transfer-btn {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    position: static !important;
+    min-height: 50px !important;
+    padding: 0 1rem !important;
+    border-radius: 8px !important;
+    font-size: 12px !important;
+    letter-spacing: 0.06em !important;
+    text-align: center !important;
+}
+
+.cart-checkout-btn:hover:not(:disabled) {
+    background: #d81a29 !important;
+    border-color: #d81a29 !important;
+    color: #fff !important;
+}
+
+.cart-mp-trust {
+    margin: 0 1.5rem !important;
+    color: #8f8f8f !important;
+    font-size: 11px !important;
+}
+
+.btn-clear-cart {
+    position: static !important;
+    min-height: 44px;
+    margin-bottom: 0.5rem !important;
+    color: var(--volt-text-2) !important;
+    font-size: 12px !important;
+    letter-spacing: 0 !important;
+    text-transform: none !important;
+}
+
+.btn-clear-cart:hover {
+    background: transparent !important;
+    color: #ff6b78 !important;
+}
+
+.cart-empty__link {
+    border-radius: 999px !important;
+}
+
+/* Pantallas bajas: que la lista no quede en 0px detrás de los botones. */
+@media (max-height: 560px) {
+    #offcanvasRight .offcanvas-body {
+        overflow-y: auto !important;
+    }
+
+    .cart-items-list {
+        flex: none !important;
+        overflow: visible !important;
+    }
+}
+
+/* ─── Checkout ─── */
+#customerDataModal .modal-content,
+#transferSuccessModal .modal-content {
+    background: #0e0e0e !important;
+    border: 1px solid var(--volt-line) !important;
+    border-radius: 14px !important;
+}
+
+#customerDataModal .modal-header,
+#customerDataModal .modal-footer {
+    padding: 1.1rem 1.75rem;
+}
+
+#customerDataModal .modal-header {
+    border-bottom: 1px solid var(--volt-line);
+}
+
+#customerDataModal .modal-footer {
+    border-top: 1px solid var(--volt-line);
+}
+
+#customerDataModal .modal-header::after,
+#customerDataModal .modal-footer::before,
+#customerDataModal .volt-stepper__bar {
+    display: none;
+}
+
+#customerDataModal .modal-title,
+#transferSuccessModal .modal-title {
+    margin: 0;
+    font-size: 28px !important;
+}
+
+#transferSuccessModal .modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1.1rem 1.5rem 0;
+}
+
+#transferSuccessModal .modal-body {
+    padding: 1rem 1.5rem 1.5rem;
+}
+
+#transferSuccessModal .volt-transfer-success__wa-btn {
+    border-radius: 8px !important;
+}
+
+#customerDataModal .volt-checkout-sub {
+    margin: 2px 0 0;
+    color: var(--volt-text-2);
+    font-size: 13px;
+}
+
+#customerDataModal .modal-body {
+    padding: 0 !important;
+}
+
+#customerDataModal .volt-stepper {
+    margin: 0;
+    padding: 1.25rem 1.75rem;
+    border-bottom: 1px solid var(--volt-line);
+}
+
+#customerDataModal .volt-stepper__item {
+    color: var(--volt-text-2);
+    font: 400 12px/1.4 var(--font-ds-mono);
+}
+
+#customerDataModal .volt-stepper__item strong {
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    margin: 0 auto 8px;
+    background: #242424;
+    border-radius: 50% !important;
+    color: #bdbdbd;
+    font: 400 13px/1 var(--font-ds-mono);
+    letter-spacing: 0;
+}
+
+/* Tramo que une cada paso con el anterior; rojo cuando ya se recorrió. */
+#customerDataModal .volt-stepper__item + .volt-stepper__item::before {
+    content: "";
+    position: absolute;
+    top: 15px;
+    right: calc(50% + 28px);
+    left: calc(-50% + 28px);
+    height: 2px;
+    background: #2a2a2a;
+}
+
+#customerDataModal .volt-stepper__item.is-active::before,
+#customerDataModal .volt-stepper__item.is-done::before {
+    background: var(--volt-ds-red) !important;
+}
+
+#customerDataModal .volt-stepper__item.is-active,
+#customerDataModal .volt-stepper__item.is-done {
+    color: #fff;
+}
+
+#customerDataModal .volt-stepper__item.is-active strong,
+#customerDataModal .volt-stepper__item.is-done strong {
+    background: var(--volt-ds-red);
+    color: #fff;
+}
+
+#customerDataModal .volt-step-panel.is-visible {
+    padding: 1.5rem 1.75rem;
+}
+
+#customerDataModal .modal-body > .volt-checkout-error {
+    margin: 1rem 1.75rem 0;
+}
+
+#customerDataModal .volt-checkout-error {
+    padding: 10px 14px;
+    background: rgba(193, 18, 31, 0.14);
+    border: 1px solid rgba(229, 56, 74, 0.5);
+    border-radius: 8px !important;
+    color: #ff9aa3;
+    font-size: 13px;
+}
+
+#customerDataModal .mb-2:has(> .form-label) {
+    margin-bottom: 1rem !important;
+}
+
+#customerDataModal .form-label {
+    margin-bottom: 0.4rem;
+    color: var(--volt-text-2) !important;
+    font-size: 11px !important;
+    letter-spacing: 0.06em !important;
+}
+
+/* 16px: por debajo, iOS hace zoom al enfocar el campo. */
+#customerDataModal .form-control,
+#customerDataModal .form-select {
+    min-height: 48px;
+    padding-left: 14px !important;
+    background-color: #161616 !important;
+    border-color: var(--volt-line) !important;
+    border-radius: 8px !important;
+    font-size: 16px !important;
+}
+
+#customerDataModal .form-control::placeholder {
+    color: #8a8a8a !important;
+}
+
+#customerDataModal .volt-ship-card,
+#customerDataModal .volt-bank-panel {
+    border-radius: 8px !important;
+}
+
+#customerDataModal .volt-ship-card.is-selected {
+    box-shadow: none;
+}
+
+#customerDataModal .modal-footer .btn,
+#customerDataModal .volt-coupon__row .btn {
+    min-height: 46px;
+    padding: 0 20px !important;
+    border-radius: 8px !important;
+    font: 500 12px/1.2 var(--font-ds-mono) !important;
+    letter-spacing: 0.06em !important;
+}
+
+#customerDataModal .volt-coupon__row {
+    flex-wrap: nowrap;
+}
+
+#customerDataModal .volt-coupon__row .form-control {
+    width: auto;
+    flex: 1 1 0;
+}
+
+#customerDataModal .volt-coupon__row .btn {
+    flex: none;
+    background: #242424 !important;
+    border: 1px solid var(--volt-line) !important;
+    color: #fff !important;
+}
+
+#customerDataModal .volt-coupon__row .btn:hover:not(:disabled) {
+    border-color: var(--volt-line-strong) !important;
+}
+
+#customerDataModal .volt-summary-list li {
+    flex-wrap: nowrap;
+}
+
+#customerDataModal .volt-summary-list li > span:last-child:not(:first-child) {
+    flex: none;
+}
+
+#customerDataModal .modal-footer .btn::before {
+    display: none !important;
+}
+
+/* El rojo de marca es siempre "avanzar"; cancelar y volver quedan neutros. */
+#customerDataModal .volt-btn-next,
+#customerDataModal #customerDataConfirm {
+    background: var(--volt-ds-red) !important;
+    border: 1px solid var(--volt-ds-red) !important;
+    color: #fff !important;
+}
+
+#customerDataModal .volt-btn-next:hover:not(:disabled),
+#customerDataModal #customerDataConfirm:hover:not(:disabled) {
+    background: #d81a29 !important;
+    border-color: #d81a29 !important;
+}
+
+#customerDataModal .volt-btn-cancel,
+#customerDataModal .volt-btn-back {
+    background: transparent !important;
+    border: 1px solid var(--volt-line) !important;
+    color: #e6e6e6 !important;
+}
+
+#customerDataModal .volt-btn-cancel:hover:not(:disabled),
+#customerDataModal .volt-btn-back:hover:not(:disabled) {
+    background: rgba(255, 255, 255, 0.06) !important;
+    border-color: var(--volt-line-strong) !important;
+}
+
+@media (max-width: 575px) {
+    #customerDataModal .modal-header,
+    #customerDataModal .modal-footer {
+        padding: 0.9rem 1rem;
+    }
+
+    #customerDataModal .volt-stepper {
+        padding: 1rem 0.5rem;
+    }
+
+    #customerDataModal .volt-stepper__item {
+        font-size: 11px;
+    }
+
+    #customerDataModal .volt-step-panel.is-visible {
+        padding: 1.1rem 1rem;
+    }
+
+    #customerDataModal .modal-body > .volt-checkout-error {
+        margin: 1rem 1rem 0;
+    }
+
+    .product-quickview__dialog {
+        border: 0;
+    }
+
+    /* En el paso final manda el pago; para cancelar está la X de arriba. */
+    #customerDataModal .modal-footer:has(#customerDataConfirm) .volt-btn-cancel {
+        display: none;
+    }
+
+    #customerDataModal .modal-footer:has(#customerDataConfirm) .ms-auto {
+        flex-wrap: nowrap !important;
+        width: 100%;
+    }
+
+    #customerDataModal #customerDataConfirm {
+        flex: 1 1 0;
+        min-width: 0;
+        white-space: normal;
+    }
+
+    /* Una sola fila: Cancelar a la izquierda, avanzar a la derecha. */
+    #customerDataModal .modal-footer:not(:has(#customerDataConfirm)) .ms-auto {
+        width: auto;
+    }
+
+    #customerDataModal .modal-footer .btn {
+        padding: 0 14px !important;
+    }
+}
+
+/* Con el carrito vacío no hay nada que pagar (el display:flex de arriba le gana
+   al display:none inline del componente). */
+.cart-checkout-btn:disabled,
+.cart-transfer-btn:disabled {
+    display: none !important;
+}
+
+/* Notebooks bajas: que "Añadir al carrito" entre sin scrollear. */
+@media (min-width: 769px) and (max-height: 800px) {
+    .product-quickview__dialog {
+        max-height: 94vh;
+        min-height: min(94vh, 620px);
+    }
+
+    .product-quickview__info {
+        gap: 0.55rem;
+    }
+
+    .product-quickview__title {
+        font-size: 2rem;
+    }
+
+    .product-quickview__info .product-price {
+        font-size: 1.35rem !important;
+    }
+
+    .product-quickview__info .product-price-row {
+        row-gap: 0.15rem !important;
+    }
+
+    .product-quickview__desc {
+        font-size: 0.875rem;
+        line-height: 1.45;
+    }
+
+    .product-quickview__info .variant-label {
+        margin-bottom: 0.3rem !important;
+    }
+
+    .product-quickview__info .size-btn,
+    .product-quickview__info .qty-btn,
+    .product-quickview__info .qty-input {
+        height: 36px;
+    }
+}

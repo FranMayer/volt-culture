@@ -130,14 +130,14 @@ export default async function Home() {
                 <feDisplacementMap
                   in="SourceGraphic"
                   in2="drift"
-                  scale={26}
+                  scale={6}
                   xChannelSelector="R"
                   yChannelSelector="G"
                   result="displaced"
                 />
                 {/* Real heat haze softens what it bends; without this the glyphs
                     warp but keep razor edges and read as grunge, not as air. */}
-                <feGaussianBlur in="displaced" stdDeviation={1.5} />
+                <feGaussianBlur in="displaced" stdDeviation={0.8} />
               </filter>
             </svg>
             <span className="hero__watermark" aria-hidden="true">
